@@ -1,0 +1,686 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#d71920">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="KPGF Utilities">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" href="icon-192.png">
+<title>KPGF Utilities</title>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f3f3f1,#141414);--card:light-dark(#fff,#1f1f1f);--ink:light-dark(#1d1d1d,#eee);--mute:light-dark(#666,#a8a8a8);--line:light-dark(#e2e2de,#333);--red:#d71920;--redd:light-dark(#a90f15,#ff6b70);--ok:light-dark(#127a3a,#4cc77a);--chip:light-dark(#f6f6f4,#2a2a2a);--open:light-dark(#a35f00,#f0b04a)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip;padding-bottom:env(safe-area-inset-bottom)}
+h1,h2,h3{line-height:1.15;margin:0}
+button,input,select{font:inherit;color:inherit}
+.wrap{max-width:760px;margin:0 auto;padding:0 16px}
+:focus-visible{outline:3px solid #2b6cdf;outline-offset:2px}
+header{background:var(--red);color:#fff;padding:calc(16px + env(safe-area-inset-top)) 0 0}
+.top{display:flex;align-items:center;gap:12px}
+.badge{background:#fff;color:var(--red);font-weight:800;font-size:18px;padding:8px 10px;border-radius:6px}
+header h1{font-size:26px}
+header p{margin:2px 0 0;opacity:.9;font-size:14px}
+.tabs{display:flex;gap:4px;margin-top:16px}
+.tabs button{flex:1;min-height:48px;border:0;border-radius:10px 10px 0 0;background:rgba(255,255,255,.18);color:#fff;font-weight:600;cursor:pointer}
+.tabs button[aria-selected=true]{background:var(--bg);color:var(--ink)}
+main{padding:18px 0 60px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px}
+label.f{display:block;font-weight:600;margin:16px 0 6px}
+.first{margin-top:0!important}
+.req{color:var(--redd)}
+input[type=text],input[type=date],select{width:100%;min-height:48px;border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--chip);font-size:16px;-webkit-appearance:none;appearance:none}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button{min-height:44px;padding:8px 14px;border-radius:999px;border:1px solid var(--line);background:var(--chip);cursor:pointer}
+.chips button[aria-pressed=true]{background:var(--red);border-color:var(--red);color:#fff;font-weight:600}
+.shots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.shot{position:relative;aspect-ratio:1;border:2px dashed var(--line);border-radius:12px;display:grid;place-items:center;text-align:center;color:var(--mute);font-size:14px;cursor:pointer;overflow:hidden;background:var(--chip)}
+.shot svg{width:30px;height:30px;display:block;margin:0 auto 4px}
+.shot img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.shot .x{position:absolute;top:6px;right:6px;width:34px;height:34px;border-radius:50%;border:0;background:rgba(0,0,0,.65);color:#fff;font-size:20px;cursor:pointer}
+.shot input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.go{width:100%;min-height:54px;margin-top:20px;border:0;border-radius:12px;background:var(--red);color:#fff;font-weight:700;font-size:18px;cursor:pointer}
+.go:disabled{opacity:.55}
+.hint{color:var(--mute);font-size:14px;margin:6px 0 0}
+.msg{margin-top:12px;padding:12px 14px;border-radius:10px;font-weight:500;display:none}
+.msg.ok{display:block;background:light-dark(#e7f5ec,#173322);color:var(--ok)}
+.msg.err{display:block;background:light-dark(#fdeaea,#3a1a1a);color:var(--redd)}
+.bar{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.stats{display:flex;gap:10px;margin:14px 0}
+.stat{flex:1;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px}
+.stat b{display:block;font-size:28px;line-height:1}
+.stat span{color:var(--mute);font-size:14px}
+.btns{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.pdf{min-height:52px;border:0;border-radius:12px;background:var(--ink);color:var(--bg);font-weight:700;font-size:16px;cursor:pointer}
+.pdf.alt{background:var(--chip);color:var(--ink);border:1px solid var(--line)}
+.pdf:disabled{opacity:.45}
+.list{display:grid;gap:12px;margin-top:14px}
+.tag{background:var(--card);border:1px solid var(--line);border-left:6px solid var(--red);border-radius:12px;padding:14px}
+.tag h3{font-size:19px}
+.meta{color:var(--mute);font-size:14px;margin-top:2px}
+.ph{display:flex;gap:8px;margin-top:10px}
+.ph img{width:88px;height:88px;object-fit:cover;border-radius:8px;border:1px solid var(--line)}
+.del{margin-top:10px;min-height:40px;padding:6px 14px;border-radius:10px;border:1px solid var(--line);background:var(--chip);cursor:pointer;font-weight:600}
+.del.sure{background:var(--red);color:#fff;border-color:var(--red)}
+.empty{text-align:center;color:var(--mute);padding:32px 12px;border:2px dashed var(--line);border-radius:14px}
+h2{font-size:18px;margin:26px 0 10px}
+.days{display:grid;gap:8px}
+.days button{display:flex;justify-content:space-between;min-height:48px;align-items:center;padding:10px 14px;border-radius:10px;border:1px solid var(--line);background:var(--card);cursor:pointer;text-align:left}
+.note{font-size:13px;color:var(--mute);margin-top:10px}
+.sync{display:none;margin:0 0 14px;padding:12px 14px;border-radius:10px;background:light-dark(#fff3df,#3a2a10);color:var(--open);font-weight:600;font-size:15px}
+.sync.on{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.sync button{flex:none;min-height:40px;padding:6px 12px;border-radius:8px;border:1px solid currentColor;background:transparent;color:inherit;font-weight:700;cursor:pointer}
+.tag.fixed{border-left-color:var(--ok)}
+.pill{float:right;font-size:13px;font-weight:600;padding:3px 10px;border-radius:999px;background:light-dark(#fff3df,#3a2a10);color:var(--open);margin-left:8px}
+.fixed .pill{background:light-dark(#e7f5ec,#173322);color:var(--ok)}
+.wait .pill{background:var(--chip);color:var(--mute)}
+.fx{margin-top:10px;margin-right:6px;min-height:40px;padding:6px 14px;border-radius:10px;border:0;background:var(--ok);color:#fff;font-weight:600;cursor:pointer}
+.fx.re{background:var(--chip);color:var(--ink);border:1px solid var(--line)}
+.ph img.load{background:var(--chip)}
+.admin{margin-top:28px;text-align:center}
+.admin button{background:none;border:0;color:var(--mute);text-decoration:underline;min-height:44px;cursor:pointer}
+.pin{margin-top:10px}
+input[type=password]{width:100%;min-height:48px;border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--chip);font-size:16px}
+#zoom{position:fixed;inset:0;background:rgba(0,0,0,.92);display:none;place-items:center;z-index:9;padding:16px}
+#zoom img{max-width:100%;max-height:100%;border-radius:8px}
+#zoom.on{display:grid}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+.who{display:flex;align-items:center;gap:8px;margin-left:auto;font-size:13px;text-align:right}
+@media(max-width:480px){#whoName{display:none}}
+.who button{white-space:nowrap;background:rgba(255,255,255,.18);border:0;color:#fff;border-radius:8px;min-height:36px;padding:4px 10px;cursor:pointer;font-weight:600}
+.signin{max-width:440px;margin:40px auto;text-align:center}
+.gbtn{display:inline-flex;align-items:center;gap:10px;min-height:52px;padding:10px 22px;border-radius:12px;border:1px solid var(--line);background:var(--card);font-weight:600;font-size:17px;cursor:pointer}
+.gbtn svg{width:22px;height:22px}
+.daynav{display:grid;grid-template-columns:48px minmax(0,1fr) 48px;gap:6px}
+.daynav button{min-height:48px;border-radius:10px;border:1px solid var(--line);background:var(--chip);font-size:20px;cursor:pointer}
+.bar3{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin-top:10px}
+.adm .row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+.adm .row button{min-height:40px;padding:6px 12px;border-radius:8px;border:1px solid var(--line);background:var(--chip);cursor:pointer}
+.adm .add{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;margin-top:12px}
+.adm .add button{min-height:48px;padding:0 16px;border:0;border-radius:10px;background:var(--red);color:#fff;font-weight:700;cursor:pointer}
+.wait .pill{background:var(--chip);color:var(--mute)}
+
+.badge{padding:5px 8px!important;background:#fff;display:flex;align-items:center}.badge img{height:30px;width:auto;display:block}
+.seg{display:grid;grid-template-columns:1fr 1fr;background:var(--chip);border:1px solid var(--line);border-radius:12px;padding:4px;gap:4px}
+.seg button{min-height:44px;border:0;border-radius:9px;background:transparent;font-weight:600;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--card);box-shadow:0 1px 3px rgba(0,0,0,.15);color:var(--red)}
+.quick{margin-top:10px}.quick button{min-height:38px;padding:6px 12px;font-size:14px}
+.btns3{display:grid;grid-template-columns:1.3fr 1fr .8fr;gap:8px}
+.chk{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:15px;color:var(--mute)}.chk input{width:20px;height:20px;accent-color:var(--red)}
+.dayhead{font-weight:700;margin:10px 0 -2px;font-size:15px;color:var(--mute)}
+
+.modes{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:14px;background:rgba(0,0,0,.18);padding:4px;border-radius:12px}
+.modes button{min-height:42px;border:0;border-radius:9px;background:transparent;color:#fff;font-weight:700;font-size:15px;cursor:pointer}
+.modes button[aria-pressed=true]{background:#fff;color:var(--red)}
+.tabs{margin-top:10px}.tabs button{font-size:15px;padding:0 6px}
+.weeks{display:grid;grid-template-columns:repeat(auto-fit,minmax(92px,1fr));gap:8px}
+.weeks button{min-height:56px;border-radius:10px;border:1px solid var(--line);background:var(--chip);cursor:pointer;font-weight:700;line-height:1.2}
+.weeks button small{display:block;font-weight:400;font-size:12px;color:var(--mute)}
+.weeks button[aria-pressed=true]{background:var(--red);border-color:var(--red);color:#fff}.weeks button[aria-pressed=true] small{color:#fff}
+.prog{margin:14px 0 4px;font-weight:600}.prog .trk{height:10px;border-radius:6px;background:var(--chip);border:1px solid var(--line);overflow:hidden;margin-top:6px}.prog .trk i{display:block;height:100%;background:var(--ok);transition:width .3s}
+.tk{background:var(--card);border:1px solid var(--line);border-left:6px solid var(--line);border-radius:12px;padding:12px 14px}
+.tk.done{border-left-color:var(--ok)}
+.tick{display:grid;grid-template-columns:34px minmax(0,1fr);gap:10px;align-items:start;cursor:pointer}
+.tick input{position:absolute;opacity:0;width:1px;height:1px}
+.tick .box{width:32px;height:32px;border:2px solid var(--mute);border-radius:8px;display:grid;place-items:center;margin-top:2px;background:var(--chip)}
+.tick input:checked+.box{background:var(--ok);border-color:var(--ok)}
+.tick input:checked+.box::after{content:"";width:9px;height:16px;border:solid #fff;border-width:0 3px 3px 0;transform:rotate(45deg) translate(-1px,-2px)}
+.tick input:focus-visible+.box{outline:3px solid #2b6cdf;outline-offset:2px}
+.tick input:disabled+.box{opacity:.7}
+.tt b{display:block;font-size:16px}.tt span{display:block;font-size:14.5px;color:var(--mute);line-height:1.4}
+.by{font-size:13px;color:var(--ok);font-weight:600;margin:8px 0 0 44px}
+.notes{margin:8px 0 0 44px;display:grid;gap:6px}
+.rnote{position:relative;background:light-dark(#fff6c7,#3a3412);border-radius:8px;padding:6px 34px 6px 10px;font-size:14px}
+.rnote.flag{background:light-dark(#ffe1c2,#40280f)}
+.rnote small{color:var(--mute)}
+.fl{display:inline-block;font-size:11px;font-weight:700;text-transform:uppercase;background:var(--open);color:#fff;border-radius:4px;padding:1px 6px;margin-right:6px}
+.nx{position:absolute;top:4px;right:4px;min-width:28px;height:28px;border-radius:14px;border:0;background:rgba(0,0,0,.12);cursor:pointer;font-size:14px;padding:0 6px}
+.nx.sure{background:var(--red);color:#fff}
+.tk .ph{margin-left:44px;flex-wrap:wrap}.tk .ph img{width:76px;height:76px}
+.pw{position:relative;display:inline-block}.pw .nx{top:2px;right:2px;background:rgba(0,0,0,.6);color:#fff}
+.more{margin:10px 0 0 44px;min-height:40px;padding:6px 12px;border-radius:10px;border:1px solid var(--line);background:var(--chip);cursor:pointer;font-weight:600;font-size:14px}
+.addbox{margin:10px 0 0 44px}
+textarea{width:100%;border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--chip);font:inherit;font-size:16px;resize:vertical}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.row2 .pdf{min-height:46px;font-size:15px}
+.addph{position:relative;display:flex;align-items:center;justify-content:center;gap:6px;overflow:hidden}.addph svg{width:20px;height:20px}.addph input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.tklist{display:grid;gap:10px;margin-top:12px}
+.rsec{border-top:1px solid var(--line);padding-top:12px;margin-top:12px}
+.erow{display:grid;grid-template-columns:28px minmax(0,1fr) 40px;gap:8px;padding:10px 0;border-bottom:1px solid var(--line)}
+.erow .en{font-weight:700;color:var(--mute);padding-top:10px}
+.erow input{margin-bottom:6px}
+.eb{display:grid;gap:4px}.eb button{min-height:34px;border-radius:8px;border:1px solid var(--line);background:var(--chip);cursor:pointer}
+.eb button.sure,.pdf.sure{background:var(--red);color:#fff;border-color:var(--red)}
+.g2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.sticky{position:sticky;top:0;z-index:2;background:var(--bg);padding:8px 0 4px}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div class="top"><span class="badge"><img src="logo.png" alt="CCI"></span><div><h1>KPGF Utilities</h1><p>Checklists and leak hunt, with photos.</p></div>
+      <div class="who" id="who" hidden><span id="whoName"></span><button id="out" type="button">Sign out</button></div></div>
+    <div class="modes" id="modes" hidden><button type="button" id="mChk" aria-pressed="true">Checklists</button><button type="button" id="mLeak" aria-pressed="false">Leak Hunt</button></div>
+    <div class="tabs" role="tablist" id="tabs" hidden>
+      <button id="tChk" role="tab" aria-selected="true" data-mode="chk">Fill checklist</button>
+      <button id="tDl" role="tab" aria-selected="false" data-mode="chk" hidden>Downloads</button>
+      <button id="tEd" role="tab" aria-selected="false" data-mode="chk" hidden>Edit tasks</button>
+      <button id="tLog" role="tab" aria-selected="false" data-mode="leak">Log a leak</button>
+      <button id="tRep" role="tab" aria-selected="false" data-mode="leak">Reports</button>
+      <button id="tAdm" role="tab" aria-selected="false" data-mode="leak" hidden>Admin</button>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+<section id="pSign" class="signin">
+  <div class="card">
+    <h2 style="margin:0 0 8px">Sign in to start</h2>
+    <p class="hint" style="margin-bottom:18px">Use your Gmail account. You only need to do this once on each phone.</p>
+    <button class="gbtn" id="gsign" type="button"><svg viewBox="0 0 48 48"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3 0 5.8 1.1 7.9 3l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3 0 5.8 1.1 7.9 3l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>Sign in with Google</button>
+    <p class="note" id="signMsg"></p>
+  </div>
+</section>
+
+<div class="sync" id="sync" role="status"><span id="syncTxt"></span></div>
+
+
+<section id="pChk" hidden>
+  <div class="card">
+    <label class="f first" for="ckArea">Checklist</label>
+    <select id="ckArea"></select>
+    <div class="g2"><div><label class="f" for="ckMonth">Month</label><input type="month" id="ckMonth" style="width:100%;min-height:48px;border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--chip)"></div>
+      <div style="display:flex;align-items:flex-end"><button type="button" class="pdf alt" id="ckToday" style="width:100%">This week</button></div></div>
+    <div id="ckWeekWrap"><label class="f">Week</label><div class="weeks" id="ckWeeks"></div></div>
+    <p class="hint" id="ckHint"></p>
+  </div>
+  <div class="prog sticky" id="ckProg" hidden><span id="ckProgTxt"></span><div class="trk"><i id="ckBar"></i></div><div class="note2 hint" id="ckMsg" role="status"></div></div>
+  <div class="tklist" id="ckList"></div>
+  <p class="hint" style="margin-top:14px">Tick a task when it's done. Anyone on shift sees what is already done and can carry on with the rest. Add a remark if something needs attention, and photos as proof of work.</p>
+</section>
+
+<section id="pDl" hidden>
+  <div class="card">
+    <h2 style="margin:0 0 4px">Checklist PDF</h2>
+    <p class="hint">Same layout and document number as the paper sheets. ✓ = done, ✕ = not done, yellow = remark added.</p>
+    <label class="f" for="dlTpl">Checklist</label><select id="dlTpl"></select>
+    <div class="g2"><div><label class="f" for="dlFrom">From month</label><input type="month" id="dlFrom" style="width:100%;min-height:48px;border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--chip)"></div>
+      <div><label class="f" for="dlTo">To month</label><input type="month" id="dlTo" style="width:100%;min-height:48px;border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--chip)"></div></div>
+    <label class="f">Weeks</label><div class="chips" id="dlWeeks"></div><p class="hint" id="dlWkHint"></p>
+    <button class="go" id="dlGo" type="button">Download checklist PDF</button>
+    <p class="note" id="dlMsg" role="status"></p>
+  </div>
+  <div class="card" style="margin-top:14px">
+    <h2 style="margin:0 0 4px">Weekly GMP report</h2>
+    <p class="hint">Built from the ticks, remarks and photos of the chosen week. You can edit the text before downloading.</p>
+    <div class="g2"><div><label class="f" for="rpMonth">Month</label><input type="month" id="rpMonth" style="width:100%;min-height:48px;border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--chip)"></div>
+      <div><label class="f" for="rpWeek">Week</label><select id="rpWeek"></select></div></div>
+    <button class="pdf" id="rpPrep" type="button" style="width:100%;margin-top:14px">Prepare report</button>
+    <div id="rpEdit" hidden>
+      <label class="f" for="rpBy">Made by</label><input type="text" id="rpBy">
+      <div id="rpSecs"></div>
+      <label class="f" for="rpFU">Follow-ups for next week (one per line: Title — detail | area)</label><textarea id="rpFU" rows="4"></textarea>
+      <label class="chk"><input type="checkbox" id="rpPh" checked> Include photos</label>
+      <button class="go" id="rpGo" type="button">Download report PDF</button>
+    </div>
+    <p class="note" id="rpMsg" role="status"></p>
+  </div>
+</section>
+
+<section id="pEd" class="adm" hidden>
+  <div class="card">
+    <label class="f first" for="edTpl">Checklist to edit</label><select id="edTpl"></select>
+    <div class="g2"><div><label class="f" for="edName">Name in the app</label><input type="text" id="edName"></div><div><label class="f" for="edArea">Area group</label><input type="text" id="edArea" placeholder="e.g. Ammonia room"></div></div>
+    <label class="f" for="edTitle">Sheet title</label><input type="text" id="edTitle">
+    <div class="g2"><div><label class="f" for="edDoc">Document No.</label><input type="text" id="edDoc"></div><div><label class="f" for="edPage">Page label</label><input type="text" id="edPage" placeholder="Page 1 of 1 (blank = Date:)"></div></div>
+    <div class="g2"><div><label class="f" for="edOwner">Area owner</label><input type="text" id="edOwner"></div><div><label class="f" for="edDept">Department</label><input type="text" id="edDept"></div></div>
+    <label class="f" for="edLayout">Layout and frequency</label><select id="edLayout"></select>
+    <label class="chk"><input type="checkbox" id="edRed"> Red table header (like the ammonia sheets)</label>
+    <label class="f" for="edSign">Sign-off names (comma separated)</label><input type="text" id="edSign">
+    <h2>Tasks</h2>
+    <div id="edRows"></div>
+    <button type="button" class="pdf alt" id="edAdd" style="width:100%;margin-top:12px">+ Add task</button>
+    <button type="button" class="go" id="edSave">Save checklist</button>
+    <div class="g2" style="margin-top:10px"><button type="button" class="pdf alt" id="edReset">Reset to original</button><button type="button" class="pdf alt" id="edHide">Hide this checklist</button></div>
+    <p class="note" id="edMsg" role="status"></p>
+    <p class="hint">Ticks already saved stay linked to their task, even if you change the wording.</p>
+  </div>
+</section>
+
+<section id="pLog" hidden>
+  <form class="card" id="form" novalidate>
+    <label class="f first" for="area">Area <span class="req">*</span></label>
+    <select id="area"><option value="">Select area…</option></select>
+
+    <label class="f" for="equip">Equipment name <span class="req">*</span></label>
+    <input type="text" id="equip" placeholder="e.g. Filler valve manifold, Compressor 2" autocomplete="off">
+
+    <label class="f" id="typeL">Leakage type <span class="req">*</span></label>
+    <div class="chips" id="types" role="group" aria-labelledby="typeL"></div>
+    <input type="text" id="other" placeholder="Describe the leak type" style="display:none;margin-top:10px">
+
+    <label class="f">Photos <span class="hint" style="font-weight:400">(1 to 3)</span></label>
+    <div class="shots" id="shots"></div>
+    <p class="hint">Tap a box to open the camera. Take a close-up and a wider shot so the spot is easy to find.</p>
+
+    <label class="f" for="op">Operator name <span class="req">*</span></label>
+    <input type="text" id="op" placeholder="Your name" autocomplete="name">
+    <p class="hint">Date and time are recorded automatically.</p>
+
+    <button class="go" id="save" type="submit">Save leak</button>
+    <div class="msg" id="msg" role="status"></div>
+  </form>
+</section>
+
+<section id="pRep" hidden>
+  <div class="seg" role="tablist" aria-label="Report period"><button type="button" id="mDay" aria-pressed="true">One day</button><button type="button" id="mRange" aria-pressed="false">Date range</button></div>
+  <div id="dayBox">
+    <label class="f" for="day">Date</label>
+    <div class="daynav"><button type="button" id="prev" aria-label="Previous day">‹</button><input type="date" id="day"><button type="button" id="next" aria-label="Next day">›</button></div>
+  </div>
+  <div id="rangeBox" hidden>
+    <div class="bar3"><div><label class="f" for="from">From</label><input type="date" id="from"></div><div><label class="f" for="to">To</label><input type="date" id="to"></div></div>
+    <div class="chips quick"><button type="button" data-q="7">Last 7 days</button><button type="button" data-q="month">This month</button><button type="button" data-q="30">Last 30 days</button><button type="button" data-q="90">Last 3 months</button></div>
+  </div>
+  <div class="bar3">
+    <div><label class="f" for="fArea">Area</label><select id="fArea"><option value="">All areas</option></select></div>
+    <div id="fOpWrap" hidden><label class="f" for="fOp">Operator</label><select id="fOp"><option value="">All operators</option></select></div>
+  </div>
+  <div class="stats"><div class="stat"><b id="sAll">0</b><span>Leaks found</span></div><div class="stat"><b id="sOpen" style="color:var(--open)">0</b><span>Open</span></div><div class="stat"><b id="sFix" style="color:var(--ok)">0</b><span>Fixed</span></div></div>
+  <div class="btns3">
+    <button class="pdf" id="dl" disabled>Download PDF</button>
+    <button class="pdf alt" id="share" disabled>Share PDF</button>
+    <button class="pdf alt" id="xls" disabled>Excel</button>
+  </div>
+  <label class="chk"><input type="checkbox" id="withPh" checked> Include photos in PDF</label>
+  <p class="note" id="note"></p>
+  <div class="list" id="list"></div>
+</section>
+
+<section id="pAdm" class="adm" hidden>
+  <div class="card">
+    <h2 style="margin:0 0 4px">Admins</h2>
+    <p class="hint">Admins see every operator's leaks, can mark them fixed, and can add other admins.</p>
+    <div id="admins"></div>
+    <form class="add" id="addAdm"><input type="text" id="admEmail" placeholder="name@gmail.com" inputmode="email" autocomplete="off"><button type="submit">Add</button></form>
+    <p class="note" id="admMsg"></p>
+  </div>
+  <div class="card" style="margin-top:14px">
+    <h2 style="margin:0 0 4px">All data</h2>
+    <p class="hint">Download every leak from the last 3 months as a formatted Excel file. Leaks older than 90 days are deleted automatically.</p>
+    <button class="pdf" id="csv" style="width:100%;margin-top:12px">Download all data (Excel)</button>
+    <p class="note" id="csvMsg"></p>
+  </div>
+</section>
+</main>
+<div id="zoom" role="dialog" aria-label="Photo"><img alt=""></div>
+
+<script src="firebase-config.js"></script>
+<script src="jspdf.umd.min.js"></script>
+<script src="jspdf.plugin.autotable.min.js"></script>
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import { initializeFirestore, persistentLocalCache, persistentMultipleTabManager, collection, doc, getDoc, getDocs, deleteDoc, updateDoc, setDoc, query, where, limit, onSnapshot, writeBatch, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+const OWNER = "findayazhussain@gmail.com";
+const AREAS = ["Line 1","Line 2","Utilities","Wastewater","Water Treatment","Quality"];
+const TYPES = ["Air","Water","Steam","Condensate","Oil / Lubricant","Hydraulic","CO2","Ammonia","Gas","Other"];
+const KEEP_DAYS = 90;
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const pad = n => String(n).padStart(2,"0");
+const ymd = d => d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
+const today = () => ymd(new Date());
+const shiftDay = (s,n) => { const [y,m,d]=s.split("-").map(Number); return ymd(new Date(y,m-1,d+n)); };
+const fmtDay = s => { const [y,m,d]=s.split("-").map(Number); return new Date(y,m-1,d).toLocaleDateString("en-GB",{weekday:"short",day:"numeric",month:"short",year:"numeric"}); };
+const fmtTime = t => new Date(t).toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit"});
+const isImg = s => /^data:image\/(jpeg|png|webp);base64,/.test(String(s));
+const ls = { get(k){try{return localStorage.getItem(k)||""}catch(e){return""}}, set(k,v){try{localStorage.setItem(k,v)}catch(e){}} };
+
+/* ---- Firebase ---- */
+const cfg = window.FIREBASE_CONFIG || {};
+if (!cfg.apiKey) { $("signMsg").textContent = "Setup not finished: firebase-config.js is still empty."; $("gsign").disabled = true; throw new Error("no config"); }
+const app = initializeApp(cfg);
+const auth = getAuth(app);
+let db;
+try { db = initializeFirestore(app, { localCache: persistentLocalCache({ tabManager: persistentMultipleTabManager() }) }); }
+catch (e) { db = initializeFirestore(app, {}); }
+
+let user = null, isAdmin = false;
+
+/* ---- sign in / out ---- */
+const provider = new GoogleAuthProvider();
+provider.setCustomParameters({ prompt: "select_account" });
+$("gsign").onclick = async () => {
+  $("signMsg").textContent = "";
+  try { await signInWithPopup(auth, provider); }
+  catch (e) {
+    if (["auth/popup-blocked","auth/operation-not-supported-in-this-environment","auth/cancelled-popup-request"].includes(e.code)) { try { await signInWithRedirect(auth, provider); } catch (e2) { $("signMsg").textContent = "Sign-in failed: " + e2.code; } }
+    else if (e.code !== "auth/popup-closed-by-user") $("signMsg").textContent = e.code === "auth/unauthorized-domain" ? "This web address isn't allowed yet. Add it in Firebase → Authentication → Settings → Authorized domains." : e.code === "auth/network-request-failed" ? "No signal. Connect to the internet for the first sign-in." : "Sign-in failed: " + e.code;
+  }
+};
+getRedirectResult(auth).catch(e => { $("signMsg").textContent = "Sign-in failed: " + e.code; });
+$("out").onclick = () => signOut(auth);
+
+onAuthStateChanged(auth, async u => {
+  user = u; stopAll(); if (CL) CL.stop();
+  $("pSign").hidden = !!u; $("tabs").hidden = !u; $("modes").hidden = !u; $("who").hidden = !u; $("sync").classList.remove("on");
+  if (!u) { for (const p of Object.values(TABS)) $(p).hidden = true; return; }
+  $("whoName").textContent = u.displayName || u.email;
+  $("op").value = ls.get("lh-op-" + u.uid) || u.displayName || "";
+  isAdmin = u.email === OWNER;
+  if (!isAdmin) { try { isAdmin = (await getDoc(doc(db, "admins", u.email))).exists(); } catch (e) {} }
+  $("tAdm").hidden = $("tDl").hidden = $("tEd").hidden = !isAdmin; $("fOpWrap").hidden = !isAdmin;
+  setAppMode(ls.get("ku-mode") === "leak" ? "leak" : "chk"); watchMine(); if (isAdmin) { watchAdmins(); cleanup(); }
+  try { CL = CL || await import("./checklists.js"); CL.start({ db, user: u, isAdmin }); }
+  catch (e) { console.error(e); $("ckList").innerHTML = '<div class="empty">Checklists could not load. Check your signal and reopen the app.</div>'; }
+});
+
+/* ---- tabs ---- */
+const TABS = { tChk: "pChk", tDl: "pDl", tEd: "pEd", tLog: "pLog", tRep: "pRep", tAdm: "pAdm" };
+let CL = null, mode_ = "chk";
+function tab(p) { for (const [t, s] of Object.entries(TABS)) { $(t).setAttribute("aria-selected", s === p); $(s).hidden = s !== p; } if (p === "pRep") watchDay(); }
+for (const t of Object.keys(TABS)) $(t).onclick = () => tab(TABS[t]);
+function setAppMode(m) { mode_ = m; ls.set("ku-mode", m); $("mChk").setAttribute("aria-pressed", m === "chk"); $("mLeak").setAttribute("aria-pressed", m === "leak");
+  for (const b of $("tabs").children) b.style.display = b.dataset.mode === m ? "" : "none";
+  tab(m === "chk" ? "pChk" : "pLog"); }
+$("mChk").onclick = () => setAppMode("chk"); $("mLeak").onclick = () => setAppMode("leak");
+
+/* ---- form controls ---- */
+const opts = AREAS.map(a => `<option>${a}</option>`).join("");
+$("area").insertAdjacentHTML("beforeend", opts); $("fArea").insertAdjacentHTML("beforeend", opts);
+let type = "";
+$("types").innerHTML = TYPES.map(t => `<button type="button" aria-pressed="false" data-t="${esc(t)}">${esc(t)}</button>`).join("");
+$("types").onclick = e => { const b = e.target.closest("button"); if (!b) return; type = b.dataset.t;
+  for (const c of $("types").children) c.setAttribute("aria-pressed", c === b);
+  $("other").style.display = type === "Other" ? "block" : "none"; if (type === "Other") $("other").focus(); };
+
+let photos = [null,null,null];
+const cam = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>';
+function drawShots() { $("shots").innerHTML = photos.map((p,i) => p
+  ? `<div class="shot"><img src="${p}" alt="Photo ${i+1}"><button type="button" class="x" data-x="${i}" aria-label="Remove photo ${i+1}">×</button></div>`
+  : `<label class="shot"><span>${cam}${i===0?"Take photo":"Add photo"}</span><input type="file" accept="image/*" capture="environment" data-i="${i}" aria-label="Photo ${i+1}"></label>`).join(""); }
+function shrink(file, max, q) { return new Promise((res, rej) => { const url = URL.createObjectURL(file); const img = new Image();
+  img.onload = () => { const s = Math.min(1, max/Math.max(img.naturalWidth, img.naturalHeight)); const c = document.createElement("canvas");
+    c.width = Math.round(img.naturalWidth*s); c.height = Math.round(img.naturalHeight*s); c.getContext("2d").drawImage(img,0,0,c.width,c.height); URL.revokeObjectURL(url); res(c.toDataURL("image/jpeg", q)); };
+  img.onerror = () => { URL.revokeObjectURL(url); rej(); }; img.src = url; }); }
+$("shots").addEventListener("change", async e => { const inp = e.target; if (!inp.files || !inp.files[0]) return; const i = +inp.dataset.i;
+  try { photos[i] = await shrink(inp.files[0], 1024, .65); drawShots(); } catch (err) { show("err","That photo could not be read. Please try again."); } });
+$("shots").addEventListener("click", e => { const x = e.target.closest("[data-x]"); if (x) { photos[+x.dataset.x] = null; drawShots(); } });
+drawShots();
+
+/* ---- save a leak: written to the phone at once, uploaded when there's signal ---- */
+function show(k, t) { const m = $("msg"); m.className = "msg " + k; m.textContent = t; }
+$("form").onsubmit = e => { e.preventDefault(); if (!user) return;
+  const area = $("area").value, equip = $("equip").value.trim(), op = $("op").value.trim(), other = $("other").value.trim(), ph = photos.filter(Boolean);
+  const miss = [!area&&"area", !equip&&"equipment name", !type&&"leakage type", type==="Other"&&!other&&"leak type description", !ph.length&&"at least one photo", !op&&"operator name"].filter(Boolean);
+  if (miss.length) return show("err", "Please add: " + miss.join(", ") + ".");
+  const now = new Date(), ref = doc(collection(db, "leaks")), b = writeBatch(db);
+  ph.forEach((p, i) => b.set(doc(db, "photos", ref.id + "_" + i), { uid: user.uid, leakId: ref.id, date: today(), data: p }));
+  b.set(ref, { uid: user.uid, email: user.email, operator: op, date: today(), ts: now.getTime(), createdAt: serverTimestamp(),
+    area, equipment: equip, type: type === "Other" ? "Other: " + other : type, photoCount: ph.length, fixed: false });
+  b.commit().catch(err => show("err", err.code === "permission-denied" ? "Not allowed to save. Ask the admin to check the setup." : "Upload failed: " + (err.code || err.message)));
+  ls.set("lh-op-" + user.uid, op);
+  $("equip").value = ""; $("other").value = ""; $("other").style.display = "none"; type = ""; photos = [null,null,null];
+  for (const c of $("types").children) c.setAttribute("aria-pressed","false"); drawShots();
+  show("ok", `Saved at ${fmtTime(now)}${navigator.onLine ? "" : ", will upload when signal is back"}. Area kept as ${area}.`);
+  window.scrollTo({ top: 0, behavior: "smooth" });
+};
+
+/* ---- live listeners ---- */
+let unMine = null, unDay = null, unAdm = null;
+function stopAll() { for (const u of [unMine, unDay, unAdm]) u && u(); unMine = unDay = unAdm = null; }
+function watchMine() { // own leaks not yet uploaded -> banner
+  unMine && unMine();
+  unMine = onSnapshot(query(collection(db, "leaks"), where("uid","==",user.uid), where("date","==",today())), { includeMetadataChanges: true }, s => {
+    const n = s.docs.filter(d => d.metadata.hasPendingWrites).length;
+    $("sync").classList.toggle("on", n > 0);
+    $("syncTxt").textContent = `${n} leak${n>1?"s":""} waiting to upload${navigator.onLine ? "…" : " (no signal, will upload automatically)"}`;
+  }, () => {});
+}
+window.addEventListener("online", () => $("syncTxt").textContent = $("syncTxt").textContent.replace(/ \(no signal.*\)/, "…"));
+
+/* ---- admin: admins list, CSV, 90-day cleanup ---- */
+function watchAdmins() {
+  unAdm && unAdm();
+  unAdm = onSnapshot(collection(db, "admins"), s => {
+    const list = [{ id: OWNER, owner: true }, ...s.docs.filter(d => d.id !== OWNER).map(d => ({ id: d.id }))];
+    $("admins").innerHTML = list.map(a => `<div class="row"><span>${esc(a.id)}</span>${a.owner ? '<span class="hint">Owner</span>' : `<button data-rm="${esc(a.id)}">Remove</button>`}</div>`).join("");
+  }, () => {});
+}
+$("admins").onclick = e => { const b = e.target.closest("[data-rm]"); if (!b) return;
+  if (!b.classList.contains("sure")) { b.classList.add("sure"); b.textContent = "Tap to confirm"; return; }
+  deleteDoc(doc(db, "admins", b.dataset.rm)).catch(err => $("admMsg").textContent = "Couldn't remove: " + err.code); };
+$("addAdm").onsubmit = e => { e.preventDefault(); const m = $("admEmail").value.trim().toLowerCase();
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(m)) { $("admMsg").textContent = "Enter a full email address."; return; }
+  setDoc(doc(db, "admins", m), { addedBy: user.email, at: Date.now() }).then(() => { $("admMsg").textContent = m + " is now an admin. They see it next time they open the app."; $("admEmail").value = ""; })
+    .catch(err => $("admMsg").textContent = "Couldn't add: " + err.code); };
+
+async function cleanup() { // delete leaks older than 90 days, at most once a day
+  if (ls.get("lh-clean") === today() || !navigator.onLine) return;
+  try { const cut = shiftDay(today(), -KEEP_DAYS); let n = 0;
+    for (;;) { const s = await getDocs(query(collection(db, "leaks"), where("date","<",cut), limit(100))); if (s.empty) break;
+      for (const d of s.docs) { await removeLeak({ id: d.id, ...d.data() }); n++; } }
+    ls.set("lh-clean", today()); if (n) $("csvMsg").textContent = `Removed ${n} leak${n>1?"s":""} older than 90 days.`;
+  } catch (e) {}
+}
+
+/* ---- reports: one day or a date range ---- */
+const PLANT = "CCI KPGF PLANT";
+let rows = [], mode = "day"; const photoCache = {};
+$("day").value = today(); $("to").value = today(); $("from").value = shiftDay(today(), -6);
+const period = () => mode === "day" ? [$("day").value, $("day").value] : [$("from").value, $("to").value].sort();
+function setMode(m) { mode = m; $("mDay").setAttribute("aria-pressed", m === "day"); $("mRange").setAttribute("aria-pressed", m === "range");
+  $("dayBox").hidden = m !== "day"; $("rangeBox").hidden = m !== "range"; watchDay(); }
+$("mDay").onclick = () => setMode("day"); $("mRange").onclick = () => setMode("range");
+document.querySelector(".quick").onclick = e => { const b = e.target.closest("[data-q]"); if (!b) return; const q = b.dataset.q;
+  $("to").value = today(); $("from").value = q === "month" ? today().slice(0, 8) + "01" : shiftDay(today(), -(+q - 1)); watchDay(); };
+function watchDay() {
+  unDay && unDay(); if (!user) return; const [from, to] = period(); if (!from || !to) return;
+  $("list").innerHTML = '<div class="empty">Loading…</div>';
+  // Admins query by date; operators load their own leaks and are filtered here (no extra database index needed).
+  const q = isAdmin ? query(collection(db, "leaks"), where("date", ">=", from), where("date", "<=", to)) : query(collection(db, "leaks"), where("uid", "==", user.uid));
+  unDay = onSnapshot(q, { includeMetadataChanges: true }, s => {
+    rows = s.docs.map(d => ({ id: d.id, ...d.data(), wait: d.metadata.hasPendingWrites })).filter(r => r.date >= from && r.date <= to);
+    $("note").textContent = s.metadata.fromCache && !navigator.onLine ? "No signal. Showing what this phone already has." : "";
+    const ops = [...new Set(rows.map(r => r.operator))].sort(), cur = $("fOp").value;
+    $("fOp").innerHTML = '<option value="">All operators</option>' + ops.map(o => `<option${o === cur ? " selected" : ""}>${esc(o)}</option>`).join("");
+    render();
+  }, e => { $("list").innerHTML = `<div class="empty">Couldn't load leaks (${esc(e.code)}).</div>`; });
+}
+const shown = () => rows.filter(l => (!$("fArea").value || l.area === $("fArea").value) && (!$("fOp").value || l.operator === $("fOp").value))
+  .sort((a, b) => a.date.localeCompare(b.date) || AREAS.indexOf(a.area) - AREAS.indexOf(b.area) || a.ts - b.ts);
+const periodText = () => { const [f, t] = period(); return f === t ? fmtDay(f) : fmtDay(f) + "  to  " + fmtDay(t); };
+function card(l) { return `<article class="tag${l.fixed ? " fixed" : ""}${l.wait ? " wait" : ""}">
+    <span class="pill">${l.wait ? "Uploading…" : l.fixed ? "Fixed" : "Open"}</span><h3>${esc(l.equipment)}</h3>
+    <div class="meta">${esc(l.area)} · ${esc(l.type)} leak · ${esc(l.operator)}, ${esc(fmtTime(l.ts))}${l.fixed && l.fixedAt ? " · fixed " + esc(new Date(l.fixedAt).toLocaleString("en-GB", { dateStyle: "short", timeStyle: "short" })) : ""}</div>
+    <div class="ph">${Array.from({ length: l.photoCount || 0 }, (_, i) => { const pid = l.id + "_" + i; return `<img data-pid="${esc(pid)}" src="${isImg(photoCache[pid]) ? photoCache[pid] : ""}" alt="Photo ${i + 1}">`; }).join("")}</div>
+    ${isAdmin && !l.wait ? `<button class="fx${l.fixed ? " re" : ""}" data-fix="${esc(l.id)}">${l.fixed ? "Reopen" : "Mark fixed"}</button>` : ""}
+    ${(isAdmin || l.uid === user.uid) ? `<button class="del" data-del="${esc(l.id)}">Delete</button>` : ""}</article>`; }
+function render() {
+  const L = shown(), fx = L.filter(l => l.fixed).length, [f, t] = period();
+  $("sAll").textContent = L.length; $("sFix").textContent = fx; $("sOpen").textContent = L.length - fx;
+  $("share").disabled = $("dl").disabled = $("xls").disabled = !L.length;
+  if (!L.length) { $("list").innerHTML = `<div class="empty">No leaks ${isAdmin ? "" : "logged by you "}${$("fArea").value ? "in " + esc($("fArea").value) + " " : ""}${f === t ? "on" : "from"} ${esc(periodText())}.</div>`; return; }
+  let last = "", html = "";
+  for (const l of L) { if (f !== t && l.date !== last) { html += `<div class="dayhead">${esc(fmtDay(l.date))}</div>`; last = l.date; } html += card(l); }
+  $("list").innerHTML = html; loadPhotos();
+}
+async function getPhoto(pid) { if (!photoCache[pid]) { const s = await getDoc(doc(db, "photos", pid)); const d = s.exists() ? s.data().data : ""; if (isImg(d)) photoCache[pid] = d; } return photoCache[pid]; }
+async function loadPhotos() { for (const im of [...document.querySelectorAll("img[data-pid]")].filter(i => !i.getAttribute("src"))) { try { const d = await getPhoto(im.dataset.pid); if (d) im.src = d; } catch (e) {} } }
+$("list").onclick = async e => {
+  const im = e.target.closest(".ph img"); if (im && im.getAttribute("src")) { $("zoom").querySelector("img").src = im.src; $("zoom").classList.add("on"); return; }
+  const f = e.target.closest("[data-fix]");
+  if (f) { const l = rows.find(r => r.id === f.dataset.fix); f.disabled = true;
+    updateDoc(doc(db, "leaks", l.id), l.fixed ? { fixed: false, fixedAt: null, fixedBy: null } : { fixed: true, fixedAt: Date.now(), fixedBy: user.email })
+      .catch(err => $("note").textContent = "Couldn't update: " + err.code); return; }
+  const b = e.target.closest("[data-del]"); if (!b) return;
+  if (!b.classList.contains("sure")) { b.classList.add("sure"); b.textContent = "Tap again to delete"; return; }
+  removeLeak(rows.find(r => r.id === b.dataset.del)).catch(err => $("note").textContent = "Couldn't delete: " + err.code);
+};
+async function removeLeak(l) { const b = writeBatch(db); for (let i = 0; i < (l.photoCount || 0); i++) b.delete(doc(db, "photos", l.id + "_" + i)); b.delete(doc(db, "leaks", l.id)); await b.commit(); }
+$("zoom").onclick = () => $("zoom").classList.remove("on");
+for (const id of ["day", "from", "to"]) $(id).onchange = watchDay;
+$("fArea").onchange = render; $("fOp").onchange = render;
+$("prev").onclick = () => { $("day").value = shiftDay($("day").value || today(), -1); watchDay(); };
+$("next").onclick = () => { $("day").value = shiftDay($("day").value || today(), 1); watchDay(); };
+
+/* ---- shared report helpers ---- */
+const reportNo = (f, t) => "LH-" + f.replace(/-/g, "") + (f !== t ? "-" + t.replace(/-/g, "") : "");
+const scopeText = () => isAdmin ? ($("fOp").value || "All operators") : (user.displayName || user.email);
+const countBy = (L, k) => { const m = {}; L.forEach(l => { const v = k === "type" ? String(l.type).split(":")[0] : l[k]; m[v] = (m[v] || 0) + 1; }); return Object.entries(m).sort((a, b) => b[1] - a[1]); };
+const fixedOn = l => l.fixed && l.fixedAt ? new Date(l.fixedAt).toLocaleString("en-GB", { dateStyle: "short", timeStyle: "short" }) : "";
+let logoData = null;
+async function getLogo() { if (logoData) return logoData; try { const b = await (await fetch("logo.png")).blob();
+  logoData = await new Promise(r => { const fr = new FileReader(); fr.onload = () => r(fr.result); fr.readAsDataURL(b); }); } catch (e) { logoData = ""; } return logoData; }
+function saveFile(blob, name) { const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500); }
+const fileBase = (f, t) => `CCI Leakage Hunt ${f === t ? f : f + " to " + t}${$("fArea").value ? " " + $("fArea").value : ""}${isAdmin && $("fOp").value ? " " + $("fOp").value : ""}`.replace(/[\\/:*?"<>|]/g, "");
+
+/* ---- PDF: summary page, leak register table, photo pages ---- */
+const RED = [215, 25, 32], INK = [33, 33, 33], MUTE = [110, 110, 110], LINE = [225, 225, 225], OK = [18, 122, 58], AMB = [190, 110, 0];
+async function buildPdf(L, withPhotos) {
+  const [f, t] = period(), no = reportNo(f, t), logo = await getLogo();
+  if (withPhotos) { $("note").textContent = "Collecting photos…";
+    for (const l of L) { l.photos = []; for (let i = 0; i < (l.photoCount || 0); i++) { try { const p = await getPhoto(l.id + "_" + i); if (p) l.photos.push(p); } catch (e) {} } } }
+  $("note").textContent = "Building PDF…";
+  const { jsPDF } = window.jspdf; const d = new jsPDF({ unit: "mm", format: "a4" }); const W = 210, H = 297, M = 14, CW = W - 2 * M;
+  const head = () => {
+    if (logo) { const p = d.getImageProperties(logo), lh = 11; d.addImage(logo, "PNG", M, 9, lh * p.width / p.height, lh); }
+    d.setTextColor(...INK); d.setFont("helvetica", "bold"); d.setFontSize(15); d.text("Leakage Hunt Report", W - M, 13.5, { align: "right" });
+    d.setFont("helvetica", "normal"); d.setFontSize(9); d.setTextColor(...MUTE); d.text(PLANT + "   |   " + no, W - M, 19, { align: "right" });
+    d.setFillColor(...RED); d.rect(M, 23.5, CW, 0.9, "F");
+  };
+  const foot = (p, n) => { d.setDrawColor(...LINE); d.setLineWidth(0.3); d.line(M, H - 13, W - M, H - 13); d.setFontSize(8); d.setTextColor(...MUTE);
+    d.text(`${PLANT}  ·  Leakage Hunt Report ${no}  ·  ${periodText()}`, M, H - 8.5); d.text(`Page ${p} of ${n}`, W - M, H - 8.5, { align: "right" }); };
+  const h2 = (txt, y) => { d.setFont("helvetica", "bold"); d.setFontSize(12); d.setTextColor(...INK); d.text(txt, M, y); d.setFillColor(...RED); d.rect(M, y + 1.8, 12, 0.7, "F"); return y + 8; };
+  // ---- page 1: summary
+  head(); let y = 34;
+  d.setFont("helvetica", "bold"); d.setFontSize(20); d.setTextColor(...INK); d.text("Report summary", M, y); y += 8;
+  const info = [["Period", periodText()], ["Plant", PLANT], ["Report no.", no], ["Operator(s)", scopeText()], ["Area", $("fArea").value || "All areas"], ["Generated", new Date().toLocaleString("en-GB", { dateStyle: "medium", timeStyle: "short" }) + " by " + (user.displayName || user.email)]];
+  d.setFontSize(9.5); info.forEach(([k, v], i) => { const cx = M + (i % 2) * (CW / 2), cy = y + Math.floor(i / 2) * 6.2;
+    d.setFont("helvetica", "normal"); d.setTextColor(...MUTE); d.text(k, cx, cy); d.setTextColor(...INK); d.setFont("helvetica", "bold");
+    d.text(d.splitTextToSize(String(v), CW / 2 - 28)[0], cx + 24, cy); });
+  y += 22;
+  const fx = L.filter(l => l.fixed).length, areasHit = new Set(L.map(l => l.area)).size;
+  const kpis = [["Total leaks", L.length, INK], ["Open", L.length - fx, AMB], ["Fixed", fx, OK], ["Fix rate", L.length ? Math.round(fx / L.length * 100) + "%" : "–", RED]];
+  const kw = (CW - 9) / 4; kpis.forEach(([k, v, c], i) => { const x = M + i * (kw + 3); d.setFillColor(247, 247, 245); d.setDrawColor(...LINE); d.roundedRect(x, y, kw, 22, 2.5, 2.5, "FD");
+    d.setFillColor(...c); d.rect(x, y + 4, 1.2, 14, "F"); d.setFont("helvetica", "bold"); d.setFontSize(20); d.setTextColor(...c); d.text(String(v), x + 6, y + 13);
+    d.setFont("helvetica", "normal"); d.setFontSize(9); d.setTextColor(...MUTE); d.text(k, x + 6, y + 18.5); });
+  y += 31;
+  const bars = (title, data, x, w, y0) => { let yy = y0; d.setFont("helvetica", "bold"); d.setFontSize(10.5); d.setTextColor(...INK); d.text(title, x, yy); yy += 5;
+    const max = Math.max(1, ...data.map(e => e[1])), lw = 30, bw = w - lw - 10;
+    data.slice(0, 10).forEach(([k, v], i) => { d.setFont("helvetica", "normal"); d.setFontSize(8.5); d.setTextColor(...INK); d.text(d.splitTextToSize(k, lw - 1)[0], x, yy + 3.3);
+      d.setFillColor(240, 240, 238); d.rect(x + lw, yy, bw, 4.6, "F"); d.setFillColor(...(i === 0 ? RED : [232, 120, 124])); d.rect(x + lw, yy, Math.max(0.8, bw * v / max), 4.6, "F");
+      d.setFont("helvetica", "bold"); d.text(String(v), x + lw + bw + 2, yy + 3.4); yy += 7; }); return yy; };
+  y = Math.max(bars("Leaks by area", countBy(L, "area"), M, CW / 2 - 4, y), bars("Leaks by leak type", countBy(L, "type"), M + CW / 2 + 4, CW / 2 - 4, y)) + 4;
+  if (f !== t) { const days = countBy(L, "date").sort((a, b) => a[0].localeCompare(b[0]));
+    if (days.length > 1 && days.length <= 31) { d.setFont("helvetica", "bold"); d.setFontSize(10.5); d.setTextColor(...INK); d.text("Leaks per day", M, y); y += 4;
+      const ch = 26, max = Math.max(...days.map(e => e[1])), slot = CW / days.length, bw = Math.min(10, slot * 0.65);
+      d.setDrawColor(...LINE); d.line(M, y + ch, M + CW, y + ch);
+      days.forEach(([k, v], i) => { const bh = ch * v / max, x = M + i * slot + (slot - bw) / 2; d.setFillColor(...RED); d.rect(x, y + ch - bh, bw, bh, "F");
+        d.setFontSize(7); d.setTextColor(...INK); d.text(String(v), x + bw / 2, y + ch - bh - 1, { align: "center" });
+        if (days.length <= 16 || i % 2 === 0) { d.setTextColor(...MUTE); d.text(k.slice(8) + "/" + k.slice(5, 7), x + bw / 2, y + ch + 3.5, { align: "center" }); } });
+      y += ch + 9; } }
+  const byOp = {}; L.forEach(l => { const o = byOp[l.operator] || (byOp[l.operator] = [0, 0, 0]); o[0]++; l.fixed ? o[2]++ : o[1]++; });
+  y = h2("Operators", y + 2);
+  d.autoTable({ startY: y, margin: { left: M, right: M, top: 30, bottom: 18 }, head: [["Operator", "Leaks", "Open", "Fixed"]],
+    body: Object.entries(byOp).sort((a, b) => b[1][0] - a[1][0]).map(([k, v]) => [k, ...v]),
+    styles: { font: "helvetica", fontSize: 9, cellPadding: 2.2, textColor: INK, lineColor: LINE, lineWidth: 0.1 },
+    headStyles: { fillColor: RED, textColor: 255, fontStyle: "bold" }, alternateRowStyles: { fillColor: [250, 248, 248] },
+    columnStyles: { 1: { halign: "right", cellWidth: 25 }, 2: { halign: "right", cellWidth: 25 }, 3: { halign: "right", cellWidth: 25 } }, didDrawPage: () => head() });
+  // ---- leak register
+  d.addPage(); head(); y = h2("Leak register", 34);
+  d.autoTable({ startY: y, margin: { left: M, right: M, top: 30, bottom: 18 },
+    head: [["#", "Date", "Time", "Area", "Equipment", "Leak type", "Operator", "Status"]],
+    body: L.map((l, i) => [i + 1, l.date.slice(8) + "/" + l.date.slice(5, 7) + "/" + l.date.slice(0, 4), fmtTime(l.ts), l.area, l.equipment, l.type, l.operator, l.fixed ? "Fixed" + (l.fixedAt ? "\n" + new Date(l.fixedAt).toLocaleString("en-GB", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }).replace(",", "") : "") : "Open"]),
+    styles: { font: "helvetica", fontSize: 8.5, cellPadding: 2, textColor: INK, lineColor: LINE, lineWidth: 0.1, valign: "middle", overflow: "linebreak" },
+    headStyles: { fillColor: RED, textColor: 255, fontStyle: "bold" }, alternateRowStyles: { fillColor: [250, 248, 248] },
+    columnStyles: { 0: { cellWidth: 8, halign: "right" }, 1: { cellWidth: 20 }, 2: { cellWidth: 12 }, 3: { cellWidth: 24 }, 5: { cellWidth: 24 }, 6: { cellWidth: 24 }, 7: { cellWidth: 22, fontStyle: "bold" } },
+    didParseCell: c => { if (c.section === "body" && c.column.index === 7) c.cell.styles.textColor = String(c.cell.raw).startsWith("Fixed") ? OK : AMB; },
+    didDrawPage: () => head() });
+  // ---- photo evidence, 2 leaks per page
+  if (withPhotos) { const P = L.filter(l => l.photos && l.photos.some(isImg));
+    P.forEach((l, k) => { if (k % 2 === 0) { d.addPage(); head(); if (k === 0) h2("Photo evidence", 34); }
+      const top = k % 2 === 0 ? 44 : 44 + 122, n = L.indexOf(l) + 1, c = l.fixed ? OK : AMB;
+      d.setFillColor(247, 247, 245); d.setDrawColor(...LINE); d.roundedRect(M, top, CW, 114, 2.5, 2.5, "FD");
+      d.setFont("helvetica", "bold"); d.setFontSize(11.5); d.setTextColor(...INK); d.text(d.splitTextToSize(`#${n}   ${l.equipment}`, CW - 40)[0], M + 5, top + 8);
+      d.setFillColor(...c); d.roundedRect(W - M - 25, top + 3.5, 20, 6.5, 3, 3, "F"); d.setFontSize(8.5); d.setTextColor(255); d.text(l.fixed ? "FIXED" : "OPEN", W - M - 15, top + 8, { align: "center" });
+      d.setFont("helvetica", "normal"); d.setFontSize(9); d.setTextColor(...MUTE);
+      d.text(`${fmtDay(l.date)}, ${fmtTime(l.ts)}   ·   ${l.area}   ·   ${l.type} leak   ·   ${l.operator}${l.fixed && l.fixedAt ? "   ·   Fixed " + fixedOn(l) : ""}`, M + 5, top + 14);
+      const ps = l.photos.filter(isImg), gap = 4, boxW = (CW - 10 - gap * (ps.length - 1)) / ps.length, boxH = 92;
+      ps.forEach((p, i) => { const pr = d.getImageProperties(p), s = Math.min(boxW / pr.width, boxH / pr.height), iw = pr.width * s, ih = pr.height * s;
+        const bx = M + 5 + i * (boxW + gap); d.setFillColor(255, 255, 255); d.rect(bx, top + 18, boxW, boxH, "F");
+        d.addImage(p, "JPEG", bx + (boxW - iw) / 2, top + 18 + (boxH - ih) / 2, iw, ih); }); }); }
+  const n = d.getNumberOfPages(); for (let p = 1; p <= n; p++) { d.setPage(p); foot(p, n); }
+  $("note").textContent = ""; return d;
+}
+$("dl").onclick = async () => { const L = shown(); if (!L.length) return; $("dl").disabled = true;
+  try { const [f, t] = period(); (await buildPdf(L, $("withPh").checked)).save(fileBase(f, t) + ".pdf"); $("note").textContent = "PDF downloaded."; }
+  catch (e) { console.error(e); $("note").textContent = "The PDF could not be created."; } $("dl").disabled = false; };
+$("share").onclick = async () => { const L = shown(); if (!L.length) return;
+  try { const [f, t] = period(); const d = await buildPdf(L, $("withPh").checked); const file = new File([d.output("blob")], fileBase(f, t) + ".pdf", { type: "application/pdf" });
+    if (navigator.canShare && navigator.canShare({ files: [file] })) await navigator.share({ files: [file], title: "Leakage Hunt Report" });
+    else { d.save(file.name); $("note").textContent = "Sharing isn't supported here, so the PDF was downloaded instead."; } }
+  catch (e) { if (e && e.name !== "AbortError") $("note").textContent = "Could not share the PDF. Try Download instead."; } };
+
+/* ---- Excel (.xlsx): Summary sheet + Leaks sheet ---- */
+function loadExcelJs() { return window.ExcelJS ? Promise.resolve() : new Promise((res, rej) => { const s = document.createElement("script"); s.src = "exceljs.min.js"; s.onload = res; s.onerror = rej; document.head.appendChild(s); }); }
+async function buildXlsx(L, f, t, scope, area) {
+  await loadExcelJs(); const wb = new ExcelJS.Workbook(); wb.creator = "CCI Leakage Hunt"; wb.created = new Date();
+  const F = { name: "Arial", size: 10 }, RD = "FFD71920", border = { style: "thin", color: { argb: "FFE1E1E1" } }, B = { top: border, left: border, bottom: border, right: border };
+  const hdr = r => r.eachCell(c => { c.font = { ...F, bold: true, color: { argb: "FFFFFFFF" } }; c.fill = { type: "pattern", pattern: "solid", fgColor: { argb: RD } }; c.border = B; c.alignment = { vertical: "middle" }; });
+  const body = (r, i) => r.eachCell({ includeEmpty: true }, c => { c.font = c.font?.bold ? c.font : F; c.border = B; if (i % 2) c.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FFFAF6F6" } }; });
+  const no = reportNo(f, t), fx = L.filter(l => l.fixed).length;
+  // Summary
+  const s = wb.addWorksheet("Summary", { views: [{ state: "frozen", ySplit: 4 }] });
+  s.pageSetup = { paperSize: 9, orientation: "portrait", fitToPage: true, fitToWidth: 1, fitToHeight: 0, margins: { left: 0.4, right: 0.4, top: 0.5, bottom: 0.5, header: 0.2, footer: 0.2 } };
+  s.columns = [{ width: 26 }, { width: 14 }, { width: 14 }, { width: 14 }, { width: 4 }, { width: 26 }, { width: 14 }];
+  const logo = await getLogo(); if (logo) { const id = wb.addImage({ base64: logo, extension: "png" }); s.addImage(id, { tl: { col: 0.1, row: 0.15 }, ext: { width: 110, height: 62 } }); }
+  s.getRow(1).height = 26; s.getRow(2).height = 18; s.getRow(3).height = 18;
+  s.mergeCells("B1:G1"); s.getCell("B1").value = "Leakage Hunt Report"; s.getCell("B1").font = { name: "Arial", size: 16, bold: true, color: { argb: "FF212121" } }; s.getCell("B1").alignment = { horizontal: "right" };
+  s.mergeCells("B2:G2"); s.getCell("B2").value = PLANT + "   |   " + no; s.getCell("B2").font = { ...F, color: { argb: "FF6E6E6E" } }; s.getCell("B2").alignment = { horizontal: "right" };
+  s.mergeCells("A4:G4"); s.getCell("A4").fill = { type: "pattern", pattern: "solid", fgColor: { argb: RD } }; s.getRow(4).height = 4;
+  let r = 6; const kv = [["Period", f === t ? fmtDay(f) : fmtDay(f) + " to " + fmtDay(t)], ["Operator(s)", scope], ["Area", area || "All areas"], ["Generated", new Date().toLocaleString("en-GB") + " by " + (user.displayName || user.email)]];
+  kv.forEach(([k, v]) => { s.getCell(r, 1).value = k; s.getCell(r, 1).font = { ...F, color: { argb: "FF6E6E6E" } }; s.mergeCells(r, 2, r, 7); s.getCell(r, 2).value = v; s.getCell(r, 2).font = { ...F, bold: true }; r++; });
+  r++; const kr = s.getRow(r); kr.values = ["Total leaks", "Open", "Fixed", "Fix rate"]; hdr(kr);
+  const vr = s.getRow(r + 1); vr.values = [L.length, L.length - fx, fx, L.length ? fx / L.length : 0]; vr.eachCell(c => { c.font = { name: "Arial", size: 14, bold: true }; c.border = B; c.alignment = { horizontal: "center" }; });
+  vr.getCell(4).numFmt = "0%"; vr.getCell(2).font.color = { argb: "FFBE6E00" }; vr.getCell(3).font.color = { argb: "FF127A3A" }; vr.height = 24; r += 3;
+  const table = (title, data, col) => { let rr = r; const h = s.getRow(rr); h.getCell(col).value = title; h.getCell(col + 1).value = "Leaks"; [col, col + 1].forEach(c => { const x = h.getCell(c); x.font = { ...F, bold: true, color: { argb: "FFFFFFFF" } }; x.fill = { type: "pattern", pattern: "solid", fgColor: { argb: RD } }; x.border = B; });
+    data.forEach(([k, v], i) => { rr++; const row = s.getRow(rr); [[col, k], [col + 1, v]].forEach(([c, val]) => { const x = row.getCell(c); x.value = val; x.font = F; x.border = B; if (i % 2) x.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FFFAF6F6" } }; }); });
+    rr++; const tr = s.getRow(rr); tr.getCell(col).value = "Total"; tr.getCell(col + 1).value = data.reduce((a, e) => a + e[1], 0);
+    [col, col + 1].forEach(c => { const x = tr.getCell(c); x.font = { ...F, bold: true }; x.border = B; x.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FFFDF3D0" } }; }); return rr; };
+  r = Math.max(table("By area", countBy(L, "area"), 1), table("By leak type", countBy(L, "type"), 6)) + 2;
+  const byOp = {}; L.forEach(l => { const o = byOp[l.operator] || (byOp[l.operator] = [0, 0, 0]); o[0]++; l.fixed ? o[2]++ : o[1]++; });
+  const oh = s.getRow(r); oh.values = ["Operator", "Leaks", "Open", "Fixed"]; hdr(oh);
+  Object.entries(byOp).sort((a, b) => b[1][0] - a[1][0]).forEach(([k, v], i) => { const row = s.getRow(r + 1 + i); row.values = [k, ...v]; body(row, i); });
+  // Leaks
+  const w = wb.addWorksheet("Leaks", { views: [{ state: "frozen", ySplit: 1 }] });
+  w.columns = [{ header: "#", width: 6 }, { header: "Date", width: 12 }, { header: "Time", width: 8 }, { header: "Area", width: 17 }, { header: "Equipment", width: 32 }, { header: "Leak type", width: 18 },
+    { header: "Operator", width: 18 }, { header: "Operator email", width: 28 }, { header: "Status", width: 10 }, { header: "Fixed on", width: 17 }, { header: "Photos", width: 8 }];
+  hdr(w.getRow(1)); w.getRow(1).height = 20;
+  L.forEach((l, i) => { const [y0, m0, d0] = l.date.split("-").map(Number);
+    const row = w.addRow([i + 1, new Date(Date.UTC(y0, m0 - 1, d0)), fmtTime(l.ts), l.area, l.equipment, l.type, l.operator, l.email || "", l.fixed ? "Fixed" : "Open", fixedOn(l), l.photoCount || 0]);
+    body(row, i); row.getCell(2).numFmt = "dd-mmm-yyyy";
+    const st = row.getCell(9); st.font = { ...F, bold: true, color: { argb: l.fixed ? "FF127A3A" : "FFBE6E00" } }; st.fill = { type: "pattern", pattern: "solid", fgColor: { argb: l.fixed ? "FFE7F5EC" : "FFFFF3DF" } }; });
+  w.autoFilter = { from: "A1", to: "K1" };
+  w.pageSetup = { paperSize: 9, orientation: "landscape", fitToPage: true, fitToWidth: 1, fitToHeight: 0, printTitlesRow: "1:1", margins: { left: 0.4, right: 0.4, top: 0.5, bottom: 0.5, header: 0.2, footer: 0.2 } };
+  return new Blob([await wb.xlsx.writeBuffer()], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" });
+}
+$("xls").onclick = async () => { const L = shown(); if (!L.length) return; $("xls").disabled = true; $("note").textContent = "Building Excel…";
+  try { const [f, t] = period(); saveFile(await buildXlsx(L, f, t, scopeText(), $("fArea").value), fileBase(f, t) + ".xlsx"); $("note").textContent = "Excel downloaded."; }
+  catch (e) { console.error(e); $("note").textContent = "Couldn't build the Excel file" + (navigator.onLine ? "." : " (open the app once with signal first)."); } $("xls").disabled = false; };
+$("csv").onclick = async () => { $("csvMsg").textContent = "Collecting…";
+  try { const s = await getDocs(collection(db, "leaks")); const L = s.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => a.date.localeCompare(b.date) || a.ts - b.ts);
+    if (!L.length) { $("csvMsg").textContent = "No data yet."; return; }
+    const f = L[0].date, t = L[L.length - 1].date;
+    saveFile(await buildXlsx(L, f, t, "All operators", ""), `CCI Leakage Hunt all data ${f} to ${t}.xlsx`); $("csvMsg").textContent = `${L.length} leaks downloaded.`;
+  } catch (e) { $("csvMsg").textContent = "Couldn't download: " + (e.code || e.message); } };
+
+if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(() => {});
+
+</script>
+</body>
+</html>

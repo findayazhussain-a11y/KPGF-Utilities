@@ -1,0 +1,24 @@
+// ===== KPGF Utilities checklists =====
+// Paste these blocks INSIDE your existing rules, just above the last two closing braces "}  }".
+// Keep your current Leak Hunt rules (leaks, photos, admins) exactly as they are.
+
+    function kuAdmin() {
+      return request.auth != null && (request.auth.token.email == "findayazhussain@gmail.com"
+        || exists(/databases/$(database)/documents/admins/$(request.auth.token.email)));
+    }
+    // Checklist layouts and tasks: everyone signed in can read, only admins can edit.
+    match /cl_templates/{id} {
+      allow read: if request.auth != null;
+      allow write: if kuAdmin();
+    }
+    // Ticks and remarks: every signed-in operator can add and update; only admins delete.
+    match /cl_entries/{id} {
+      allow read, create, update: if request.auth != null;
+      allow delete: if kuAdmin();
+    }
+    // Task photos: operators add their own; the person who added it or an admin can delete.
+    match /cl_photos/{id} {
+      allow read: if request.auth != null;
+      allow create: if request.auth != null && request.resource.data.uid == request.auth.uid;
+      allow delete: if request.auth != null && (resource.data.uid == request.auth.uid || kuAdmin());
+    }
