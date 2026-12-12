@@ -79,7 +79,7 @@ const fmtWhen = ms => new Date(ms).toLocaleString("en-GB", { day: "2-digit", mon
 const dmy = ms => { const d = new Date(ms); return pad(d.getDate()) + "-" + pad(d.getMonth() + 1) + "-" + String(d.getFullYear()).slice(2); };
 
 /* ================= State ================= */
-let KU = null, templates = [], unT = null, unE = null, cur = { id: "", month: "", week: 1 }, entries = {};
+let KU = null, templates = [], unT = null, unE = null, unM = null, monthE = {}, vNow = "home", curArea = "", cur = { id: "", month: "", week: 1 }, entries = {};
 const photoCache = {}, photoOwner = {};
 const tplById = id => templates.find(t => t.id === id);
 
@@ -91,40 +91,95 @@ export function start(ctx) {
     const list = DEFAULTS.map(t => saved[t.id] ? { ...t, ...saved[t.id] } : t);
     Object.values(saved).filter(t => !DEFAULTS.some(d => d.id === t.id)).forEach(t => list.push(t));
     templates = list.filter(t => !t.deleted && t.tasks && t.tasks.length).sort((a, b) => (a.order || 99) - (b.order || 99));
-    fillSelects(); watchEntries(); if (!$("pEd").hidden) drawEditor();
-  }, () => { templates = DEFAULTS.slice(); fillSelects(); watchEntries(); });
+    fillSelects(); watchMonth(); if (!$("pEd").hidden) drawEditor();
+  }, () => { templates = DEFAULTS.slice(); fillSelects(); watchMonth(); });
 }
-export function stop() { unT && unT(); unE && unE(); unT = unE = null; }
+export function stop() { unT && unT(); unE && unE(); unM && unM(); unT = unE = unM = null; }
+export function onView(v, sec) { vNow = v; if (v === "home") drawHome(); if (v === "area") drawArea(); if (v === "chk") headTasks(); if (sec === "pEd" && !ED) drawEditor(); }
 
 /* ================= Fill-in screen ================= */
 function buildUi() {
-  const tw = thisWeek();
-  cur.month = ls.get("ku-month") || tw.month; cur.week = +(ls.get("ku-week") || tw.week); cur.id = ls.get("ku-area") || "";
-  if (cur.month !== tw.month && !ls.get("ku-month-set")) { cur.month = tw.month; cur.week = tw.week; }
-  $("ckMonth").value = cur.month;
-  $("ckArea").onchange = () => { cur.id = $("ckArea").value; ls.set("ku-area", cur.id); drawWeeks(); watchEntries(); };
-  $("ckMonth").onchange = () => { cur.month = $("ckMonth").value || thisWeek().month; ls.set("ku-month", cur.month); if (cur.week > weeksOf(cur.month).length) cur.week = 1; drawWeeks(); watchEntries(); };
-  $("ckWeeks").onclick = e => { const b = e.target.closest("[data-w]"); if (!b) return; cur.week = +b.dataset.w; ls.set("ku-week", cur.week); drawWeeks(); watchEntries(); };
-  $("ckToday").onclick = () => { const t = thisWeek(); cur.month = t.month; cur.week = t.week; $("ckMonth").value = t.month; drawWeeks(); watchEntries(); };
+  const tw = thisWeek(); cur.month = tw.month; cur.week = tw.week; curArea = ls.get("ku-areaname") || "";
+  $("tiles").onclick = e => { const b = e.target.closest("[data-tile]"); if (!b) return; const a = b.dataset.tile;
+    if (a === "__leak") return KU.nav.go("leak"); if (a === "__rep") return KU.nav.go("reports");
+    openArea(a); };
+  $("aRows").onclick = e => { const b = e.target.closest("[data-tpl]"); if (b) openChecklist(b.dataset.tpl); };
+  $("ckWeeks").onclick = e => { const b = e.target.closest("[data-w]"); if (!b) return; cur.week = +b.dataset.w; drawArea(); };
+  $("mPrev").onclick = () => shiftMonth(-1); $("mNext").onclick = () => shiftMonth(1);
+  $("ckToday").onclick = () => { const t = thisWeek(); const ch = t.month !== cur.month; cur.month = t.month; cur.week = t.week; ch ? watchMonth() : drawArea(); };
   $("ckList").addEventListener("change", onListChange); $("ckList").addEventListener("click", onListClick);
   buildDownloads(); buildEditor();
 }
+function shiftMonth(n) { let [y, m] = cur.month.split("-").map(Number); m += n; if (m < 1) { m = 12; y--; } if (m > 12) { m = 1; y++; } cur.month = y + "-" + pad(m);
+  const t = thisWeek(); cur.week = t.month === cur.month ? t.week : 1; watchMonth(); }
 function fillSelects() {
   const groups = {}; templates.forEach(t => (groups[t.area || "Other"] = groups[t.area || "Other"] || []).push(t));
   const opts = Object.entries(groups).map(([g, l]) => `<optgroup label="${esc(g)}">${l.map(t => `<option value="${esc(t.id)}">${esc(t.name)}</option>`).join("")}</optgroup>`).join("");
-  $("ckArea").innerHTML = '<option value="">Select checklist…</option>' + opts;
-  if (!tplById(cur.id)) cur.id = ""; $("ckArea").value = cur.id;
   $("dlTpl").innerHTML = '<option value="">All checklists</option>' + opts;
   $("edTpl").innerHTML = opts + '<option value="__new">+ New checklist…</option>';
-  drawWeeks();
 }
-function drawWeeks() {
-  const t = tplById(cur.id), ws = weeksOf(cur.month);
-  if (cur.week > ws.length) cur.week = ws.length;
-  $("ckWeekWrap").hidden = !!(t && t.freq === "monthly");
-  $("ckWeeks").innerHTML = ws.map(w => `<button type="button" data-w="${w.n}" aria-pressed="${w.n === cur.week}">Week ${w.n}<small>${dShort(w.start)} – ${dShort(w.end)}</small></button>`).join("");
-  $("ckHint").textContent = t ? (t.freq === "monthly" ? `Monthly checklist · ${monthText(cur.month)} · ${t.doc}` : `Week ${cur.week} · ${weekText(ws[cur.week - 1])} · ${t.doc}`) : "";
+
+/* ---- home and area screens ---- */
+const SV = p => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`;
+const ICONS = {
+  snow: SV('<path d="M12 3v18M4.2 7.5l15.6 9M4.2 16.5l15.6-9M9.5 4.5 12 7l2.5-2.5M9.5 19.5 12 17l2.5 2.5M4.3 10.8 7.7 9.9 6.8 6.5M19.7 13.2l-3.4.9.9 3.4M4.3 13.2l3.4.9-.9 3.4M19.7 10.8l-3.4-.9.9-3.4"/>'),
+  wind: SV('<path d="M3 8h10a3 3 0 1 0-3-3M3 12h15a3 3 0 1 1-3 3M3 16h7"/>'),
+  flame: SV('<path d="M12 21c4 0 7-2.7 7-6.6 0-3.2-2.2-5.5-3.6-7.4-.4 1.8-1.4 3-2.6 3.4C13 7 11.4 4.6 9.6 3c.2 2.8-1.4 4.8-2.9 6.6C5.6 11 5 12.5 5 14.4 5 18.3 8 21 12 21z"/><path d="M12 21c-1.7 0-3-1.2-3-2.9 0-1.9 1.6-3 3-4.6 1.4 1.6 3 2.7 3 4.6 0 1.7-1.3 2.9-3 2.9z"/>'),
+  co2: SV('<circle cx="8" cy="15" r="4"/><circle cx="16" cy="9" r="3"/><circle cx="17.5" cy="17.5" r="2"/><circle cx="9" cy="5" r="1.5"/>'),
+  drop: SV('<path d="M12 3s6 6.6 6 11a6 6 0 0 1-12 0c0-4.4 6-11 6-11z"/><path d="M9 14.5a3 3 0 0 0 3 3"/>'),
+  doc: SV('<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M12 11v6M9 14l3 3 3-3"/>'),
+  clip: SV('<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1M9 12l2 2 4-4M9 17h6"/>'),
+  engine: SV('<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9 7 7M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/>'),
+  pump: SV('<circle cx="10" cy="13" r="6"/><path d="M10 13l3-3M16 13h5v4M4 19h12"/>'),
+  chev: SV('<path d="M9 5l7 7-7 7"/>')
+};
+const AREA_IC = { "ammonia room": "snow", "compressor room": "wind", "boiler house": "flame", "co2": "co2" };
+const areaIcon = a => ICONS[AREA_IC[String(a).toLowerCase()] || "clip"];
+const tplIcon = t => /pump/i.test(t.name) ? ICONS.pump : /compressor|ammonia/i.test(t.name) ? ICONS.engine : /co2|filter/i.test(t.name) ? ICONS.co2 : /boiler/i.test(t.name) ? ICONS.flame : ICONS.clip;
+function watchMonth() { unM && unM(); unM = null; const m = cur.month;
+  unM = onSnapshot(query(collection(KU.db, "cl_entries"), where("month", "==", m)), s => {
+    monthE = {}; s.docs.forEach(d => { const e = d.data(); ((monthE[e.areaId] = monthE[e.areaId] || {})[e.week || 0] = monthE[e.areaId][e.week || 0] || {})[e.taskId] = e; });
+    if (vNow === "home") drawHome(); if (vNow === "area") drawArea(); }, () => {});
+  if (vNow === "home") drawHome(); if (vNow === "area") drawArea(); }
+const doneOf = (t, wk) => { const m = (monthE[t.id] || {})[t.freq === "monthly" ? 0 : wk] || {}; return t.tasks.filter(k => m[k.id] && m[k.id].done).length; };
+const stCls = (d, n) => d === 0 ? "s0" : d >= n ? "s2" : "s1";
+const areas = () => { const g = []; templates.forEach(t => { const a = t.area || "Other"; let x = g.find(y => y.name === a); if (!x) g.push(x = { name: a, list: [] }); x.list.push(t); }); return g; };
+function drawHome() {
+  if (!KU) return; const ws = weeksOf(cur.month), w = ws[cur.week - 1] || ws[0];
+  let D = 0, N = 0;
+  const tiles = areas().map(a => { let d = 0, n = 0; a.list.forEach(t => { d += doneOf(t, cur.week); n += t.tasks.length; }); D += d; N += n;
+    const allM = a.list.every(t => t.freq === "monthly"), sub = a.list.length > 1 ? `${a.list.length} checklists · ${allM ? "monthly" : "weekly"}` : (allM ? "Monthly · " + monthText(cur.month).split(" ")[0] : "Weekly");
+    const st = d === 0 ? "Not started" : d >= n ? `All done · ${d} of ${n}` : `${d} of ${n} done`;
+    return `<button type="button" class="tile ${stCls(d, n)}" data-tile="${esc(a.name)}"><span class="ic">${areaIcon(a.name)}</span><b>${esc(a.name)}</b><small>${esc(sub)}</small>
+      <span class="tb"><i style="width:${n ? Math.round(d / n * 100) : 0}%"></i></span><span class="st">${st}</span></button>`; });
+  const open = typeof window.KU_OPEN === "number" ? window.KU_OPEN : null;
+  tiles.push(`<button type="button" class="tile sB" data-tile="__leak"><span class="ic">${ICONS.drop}</span><b>Leak Hunt</b><small>Log a leak with photos</small><span class="st" style="margin-top:auto${open ? "" : ";color:var(--mute)"}">${open === null ? "" : open ? `${open} open leak${open > 1 ? "s" : ""}` : "No open leaks"}</span></button>`);
+  if (KU.isAdmin) tiles.push(`<button type="button" class="tile sR" data-tile="__rep"><span class="ic">${ICONS.doc}</span><b>Reports</b><small>Checklist PDFs and GMP report</small><span class="st" style="margin-top:auto">Admin only</span></button>`);
+  $("tiles").innerHTML = tiles.join("");
+  const t = thisWeek(), isNow = t.month === cur.month && t.week === cur.week;
+  KU.nav.head("KPGF Utilities", `${isNow ? "This week" : "Week " + cur.week} · ${dShort(w.start)} – ${dShort(w.end)} · ${N ? Math.round(D / N * 100) : 0}% done`);
 }
+function openArea(name) { curArea = name; ls.set("ku-areaname", name); const a = areas().find(x => x.name === name); if (!a) return;
+  if (a.list.length === 1) { cur.id = a.list[0].id; KU.nav.go("chk"); watchEntries(); return; }
+  KU.nav.go("area"); }
+function openChecklist(id) { cur.id = id; ls.set("ku-area", id); KU.nav.go("chk"); watchEntries(); }
+function drawArea() {
+  if (!KU) return; const a = areas().find(x => x.name === curArea); if (!a) return;
+  const ws = weeksOf(cur.month); if (cur.week > ws.length) cur.week = ws.length;
+  const weekly = a.list.filter(t => t.freq !== "monthly");
+  $("mName").textContent = monthText(cur.month);
+  $("ckWeeks").hidden = !weekly.length;
+  $("ckWeeks").innerHTML = ws.map(w => { const all = weekly.length && weekly.every(t => doneOf(t, w.n) >= t.tasks.length);
+    return `<button type="button" data-w="${w.n}" aria-pressed="${w.n === cur.week}" class="${all ? "ok" : ""}">Week ${w.n}${all ? " ✓" : ""}<small>${dShort(w.start)} – ${dShort(w.end)}</small></button>`; }).join("");
+  const on = $("ckWeeks").querySelector('[aria-pressed="true"]'); if (on) on.scrollIntoView({ block: "nearest", inline: "center" });
+  $("aRows").innerHTML = a.list.map(t => { const d = doneOf(t, cur.week), n = t.tasks.length;
+    return `<button type="button" class="arow ${stCls(d, n)}" data-tpl="${esc(t.id)}"><span class="ic" style="background:var(--chip)">${tplIcon(t)}</span>
+      <span class="tx"><b>${esc(t.name)}</b><small>${esc(t.doc)} · ${t.freq === "monthly" ? "Monthly" : "Week " + cur.week}</small></span><span class="cnt">${d}/${n}</span><span class="chev">${ICONS.chev}</span></button>`; }).join("");
+  KU.nav.head(a.name, monthText(cur.month));
+}
+function headTasks() { const t = tplById(cur.id); if (!t) return; const ws = weeksOf(cur.month), w = ws[cur.week - 1];
+  const done = t.tasks.filter(k => entries[k.id] && entries[k.id].done).length;
+  KU.nav.head(t.name, (t.freq === "monthly" ? monthText(cur.month) : `Week ${cur.week} · ${dShort(w.start)} – ${dShort(w.end)}`) + ` · ${done} of ${t.tasks.length} done`); }
 function watchEntries() {
   unE && unE(); unE = null; const t = tplById(cur.id);
   if (!t) { $("ckList").innerHTML = '<div class="empty">Pick a checklist to see its tasks.</div>'; $("ckProg").hidden = true; return; }
@@ -141,11 +196,12 @@ const openBox = new Set();
 function drawTasks() {
   const t = tplById(cur.id); if (!t) return;
   const done = t.tasks.filter(k => entries[k.id] && entries[k.id].done).length;
-  $("ckProg").hidden = false; $("ckProgTxt").textContent = `${done} of ${t.tasks.length} tasks done`; $("ckBar").style.width = (t.tasks.length ? done / t.tasks.length * 100 : 0) + "%";
+  $("ckProg").hidden = false; $("ckProgTxt").textContent = done === t.tasks.length ? `All ${done} tasks done ✓` : `${done} of ${t.tasks.length} tasks done`; $("ckBar").style.width = (t.tasks.length ? done / t.tasks.length * 100 : 0) + "%";
+  if (vNow === "chk") headTasks();
   $("ckList").innerHTML = t.tasks.map((k, i) => {
     const e = entries[k.id] || {}, notes = e.notes || [], ph = e.photoIds || [], open = openBox.has(k.id);
     const canUntick = e.done && (KU.isAdmin || e.doneUid === KU.user.uid);
-    return `<article class="tk${e.done ? " done" : ""}" data-k="${esc(k.id)}">
+    return `<article class="tk${e.done ? " done" : ""}${open ? " open" : ""}" data-k="${esc(k.id)}">
       <label class="tick"><input type="checkbox" data-tick="${esc(k.id)}" ${e.done ? "checked" : ""} ${e.done && !canUntick ? "disabled" : ""}><span class="box" aria-hidden="true"></span>
         <span class="tt"><b>${esc(k.machine || "Task " + (i + 1))}</b><span>${esc(k.task)}</span></span></label>
       ${e.done ? `<div class="by">✓ Done by ${esc(e.doneBy)} · ${esc(fmtWhen(e.doneAt))}${e.wait ? " · uploading…" : ""}</div>` : ""}

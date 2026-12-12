@@ -1,7 +1,7 @@
 // Offline support: keeps the app files on the phone so it opens with no signal.
 // Change VERSION whenever you upload new files, so phones pick up the update.
-const VERSION = "kpgf-utilities-v3";
-const FILES = ["./", "index.html", "checklists.js", "firebase-config.js", "jspdf.umd.min.js", "jspdf.plugin.autotable.min.js", "exceljs.min.js", "logo.png", "manifest.json", "icon-192.png", "icon-512.png"];
+const VERSION = "kpgf-utilities-v4";
+const FILES = ["./", "index.html", "checklists.js", "firebase-config.js", "jspdf.umd.min.js", "jspdf.plugin.autotable.min.js", "exceljs.min.js", "logo.png", "manifest.json", "icon-192.png", "icon-512.png", "apple-touch-icon.png"];
 const SDK = "https://www.gstatic.com/firebasejs/";
 
 self.addEventListener("install", e => {

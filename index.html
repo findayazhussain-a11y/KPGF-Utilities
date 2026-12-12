@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#d71920">
+<meta name="theme-color" content="#e4001b">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="KPGF Utilities">
 <link rel="manifest" href="manifest.json">
-<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="icon-192.png">
 <title>KPGF Utilities</title>
 <style>
@@ -111,9 +111,6 @@ input[type=password]{width:100%;min-height:48px;border:1px solid var(--line);bor
 .chk{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:15px;color:var(--mute)}.chk input{width:20px;height:20px;accent-color:var(--red)}
 .dayhead{font-weight:700;margin:10px 0 -2px;font-size:15px;color:var(--mute)}
 
-.modes{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:14px;background:rgba(0,0,0,.18);padding:4px;border-radius:12px}
-.modes button{min-height:42px;border:0;border-radius:9px;background:transparent;color:#fff;font-weight:700;font-size:15px;cursor:pointer}
-.modes button[aria-pressed=true]{background:#fff;color:var(--red)}
 .tabs{margin-top:10px}.tabs button{font-size:15px;padding:0 6px}
 .weeks{display:grid;grid-template-columns:repeat(auto-fit,minmax(92px,1fr));gap:8px}
 .weeks button{min-height:56px;border-radius:10px;border:1px solid var(--line);background:var(--chip);cursor:pointer;font-weight:700;line-height:1.2}
@@ -155,21 +152,61 @@ textarea{width:100%;border:1px solid var(--line);border-radius:10px;padding:10px
 .eb button.sure,.pdf.sure{background:var(--red);color:#fff;border-color:var(--red)}
 .g2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
 .sticky{position:sticky;top:0;z-index:2;background:var(--bg);padding:8px 0 4px}
+
+[hidden]{display:none!important}
+.top{align-items:center}
+.back{flex:none;width:40px;height:40px;border-radius:12px;border:0;background:rgba(255,255,255,.18);color:#fff;display:grid;place-items:center;cursor:pointer;margin-right:2px}
+.back svg{width:22px;height:22px}
+.htx{min-width:0}.htx h1{font-size:22px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.htx p{font-size:13px}
+header .tabs[hidden]{display:none}
+header{padding-bottom:16px}header:has(.tabs:not([hidden])){padding-bottom:0}
+.tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:16px}
+.tile{display:flex;flex-direction:column;gap:7px;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;min-height:150px;cursor:pointer;color:inherit;font:inherit;transition:transform .12s}
+.tile:active{transform:scale(.97)}
+.tile .ic,.arow .ic{width:44px;height:44px;border-radius:12px;display:grid;place-items:center}.tile .ic svg,.arow .ic svg{width:26px;height:26px}
+.tile b{font-size:16px;line-height:1.2}.tile small{font-size:13px;color:var(--mute);line-height:1.3}
+.tile .tb{height:7px;border-radius:4px;background:var(--chip);border:1px solid var(--line);overflow:hidden;margin-top:auto}.tile .tb i{display:block;height:100%;border-radius:4px}
+.tile .st{font-size:13px;font-weight:600}
+.s0 .ic{background:light-dark(#efefef,#2c2c2c);color:light-dark(#444,#ccc)}.s0 .st{color:var(--mute)}
+.s1 .ic{background:light-dark(#faeeda,#3a2b10);color:light-dark(#854f0b,#f2b660)}.s1 .tb i{background:#ef9f27}.s1 .st{color:light-dark(#854f0b,#f2b660)}
+.s2 .ic{background:light-dark(#eaf3de,#1d3313);color:light-dark(#3b6d11,#8fd05a)}.s2 .tb i{background:#3b8c22}.s2 .st{color:light-dark(#3b6d11,#8fd05a)}
+.sB .ic{background:light-dark(#e6f1fb,#10273d);color:light-dark(#185fa5,#7db7ee)}.sR .ic{background:light-dark(#fcebeb,#3a1616);color:light-dark(#a32d2d,#f09595)}
+.sB .st{color:light-dark(#a32d2d,#f09595)}.sR .st{color:var(--mute)}
+.legend{display:flex;gap:14px;flex-wrap:wrap;margin:16px 2px 0;font-size:12.5px;color:var(--mute)}.legend i{display:inline-block;width:9px;height:9px;border-radius:5px;margin-right:5px}
+.mswitch{display:flex;align-items:center;gap:6px;margin-top:16px}
+.mswitch button{min-width:44px;min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card);font-size:22px;cursor:pointer}
+.mswitch b{flex:1;text-align:center;font-size:17px}
+.mswitch .today{font-size:14px;font-weight:600;padding:0 12px}
+.wchips{display:flex;gap:8px;overflow-x:auto;margin:12px 0 4px;padding-bottom:4px;scrollbar-width:none}
+.wchips button{flex:none;min-height:48px;min-width:64px;padding:4px 12px;border-radius:24px;border:1px solid var(--line);background:var(--card);cursor:pointer;font-weight:700;line-height:1.15}
+.wchips button small{display:block;font-weight:400;font-size:11.5px;color:var(--mute)}
+.wchips button.ok{border-color:var(--ok);color:var(--ok)}
+.wchips button[aria-pressed=true]{background:var(--red);border-color:var(--red);color:#fff}.wchips button[aria-pressed=true] small{color:#fff}
+.arows{display:grid;gap:10px;margin-top:12px}
+.arow{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px;cursor:pointer;text-align:left;color:inherit;font:inherit;width:100%;min-height:72px}
+.arow:active{transform:scale(.98)}
+.arow .tx{flex:1}.arow b{display:block;font-size:16px;line-height:1.25}.arow small{display:block;font-size:13px;color:var(--mute)}
+.arow .chev{width:20px;height:20px;color:var(--mute);flex:none}
+.arow .cnt{font-size:13px;font-weight:700;border-radius:12px;padding:3px 9px;flex:none}
+.arow.s0 .cnt{background:var(--chip);color:var(--mute)}.arow.s1 .cnt{background:light-dark(#faeeda,#3a2b10);color:light-dark(#854f0b,#f2b660)}.arow.s2 .cnt{background:light-dark(#eaf3de,#1d3313);color:light-dark(#3b6d11,#8fd05a)}
+.tk .tt span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.tk.open .tt span{-webkit-line-clamp:unset;display:block}
+.tick input:checked+.box{animation:pop .25s ease-out}@keyframes pop{0%{transform:scale(.7)}60%{transform:scale(1.12)}100%{transform:scale(1)}}
+.wdone{background:light-dark(#eaf3de,#1d3313);color:light-dark(#27500a,#8fd05a);border-radius:12px;padding:10px 14px;font-weight:700;margin-top:10px}
 </style>
 </head>
 <body>
 <header>
   <div class="wrap">
-    <div class="top"><span class="badge"><img src="logo.png" alt="CCI"></span><div><h1>KPGF Utilities</h1><p>Checklists and leak hunt, with photos.</p></div>
+    <div class="top"><button type="button" class="back" id="back" aria-label="Back" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <span class="badge" id="hLogo"><img src="logo.png" alt="CCI"></span><div class="htx"><h1 id="hTitle">KPGF Utilities</h1><p id="hSub">Checklists and leak hunt, with photos.</p></div>
       <div class="who" id="who" hidden><span id="whoName"></span><button id="out" type="button">Sign out</button></div></div>
-    <div class="modes" id="modes" hidden><button type="button" id="mChk" aria-pressed="true">Checklists</button><button type="button" id="mLeak" aria-pressed="false">Leak Hunt</button></div>
     <div class="tabs" role="tablist" id="tabs" hidden>
-      <button id="tChk" role="tab" aria-selected="true" data-mode="chk">Fill checklist</button>
-      <button id="tDl" role="tab" aria-selected="false" data-mode="chk" hidden>Downloads</button>
-      <button id="tEd" role="tab" aria-selected="false" data-mode="chk" hidden>Edit tasks</button>
-      <button id="tLog" role="tab" aria-selected="false" data-mode="leak">Log a leak</button>
-      <button id="tRep" role="tab" aria-selected="false" data-mode="leak">Reports</button>
-      <button id="tAdm" role="tab" aria-selected="false" data-mode="leak" hidden>Admin</button>
+      <button id="tDl" role="tab" aria-selected="false" data-v="reports">Downloads</button>
+      <button id="tEd" role="tab" aria-selected="false" data-v="reports">Edit tasks</button>
+      <button id="tLog" role="tab" aria-selected="false" data-v="leak">Log a leak</button>
+      <button id="tRep" role="tab" aria-selected="false" data-v="leak">Reports</button>
+      <button id="tAdm" role="tab" aria-selected="false" data-v="leak" hidden>Admin</button>
     </div>
   </div>
 </header>
@@ -187,18 +224,21 @@ textarea{width:100%;border:1px solid var(--line);border-radius:10px;padding:10px
 <div class="sync" id="sync" role="status"><span id="syncTxt"></span></div>
 
 
+<section id="pHome" hidden>
+  <div class="tiles" id="tiles"></div>
+  <div class="legend"><span><i style="background:#b3b3b3"></i>Not started</span><span><i style="background:#ef9f27"></i>In progress</span><span><i style="background:#3b8c22"></i>All done</span></div>
+</section>
+
+<section id="pArea" hidden>
+  <div class="mswitch"><button type="button" id="mPrev" aria-label="Previous month">‹</button><b id="mName"></b><button type="button" id="mNext" aria-label="Next month">›</button><button type="button" class="today" id="ckToday">This week</button></div>
+  <div class="wchips" id="ckWeeks"></div>
+  <div class="arows" id="aRows"></div>
+</section>
+
 <section id="pChk" hidden>
-  <div class="card">
-    <label class="f first" for="ckArea">Checklist</label>
-    <select id="ckArea"></select>
-    <div class="g2"><div><label class="f" for="ckMonth">Month</label><input type="month" id="ckMonth" style="width:100%;min-height:48px;border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--chip)"></div>
-      <div style="display:flex;align-items:flex-end"><button type="button" class="pdf alt" id="ckToday" style="width:100%">This week</button></div></div>
-    <div id="ckWeekWrap"><label class="f">Week</label><div class="weeks" id="ckWeeks"></div></div>
-    <p class="hint" id="ckHint"></p>
-  </div>
   <div class="prog sticky" id="ckProg" hidden><span id="ckProgTxt"></span><div class="trk"><i id="ckBar"></i></div><div class="note2 hint" id="ckMsg" role="status"></div></div>
   <div class="tklist" id="ckList"></div>
-  <p class="hint" style="margin-top:14px">Tick a task when it's done. Anyone on shift sees what is already done and can carry on with the rest. Add a remark if something needs attention, and photos as proof of work.</p>
+  <p class="hint" style="margin-top:14px">Tick a task when it's done. Anyone on shift sees what is already done and can carry on with the rest. Tap "Add remark / photos" to add a note or proof of work.</p>
 </section>
 
 <section id="pDl" hidden>
@@ -368,27 +408,43 @@ $("out").onclick = () => signOut(auth);
 
 onAuthStateChanged(auth, async u => {
   user = u; stopAll(); if (CL) CL.stop();
-  $("pSign").hidden = !!u; $("tabs").hidden = !u; $("modes").hidden = !u; $("who").hidden = !u; $("sync").classList.remove("on");
-  if (!u) { for (const p of Object.values(TABS)) $(p).hidden = true; return; }
+  $("pSign").hidden = !!u; $("who").hidden = !u; $("sync").classList.remove("on");
+  if (!u) { for (const p of ALLSEC) $(p).hidden = true; $("tabs").hidden = true; $("back").hidden = true; head("KPGF Utilities", "Checklists and leak hunt, with photos."); return; }
   $("whoName").textContent = u.displayName || u.email;
   $("op").value = ls.get("lh-op-" + u.uid) || u.displayName || "";
   isAdmin = u.email === OWNER;
   if (!isAdmin) { try { isAdmin = (await getDoc(doc(db, "admins", u.email))).exists(); } catch (e) {} }
-  $("tAdm").hidden = $("tDl").hidden = $("tEd").hidden = !isAdmin; $("fOpWrap").hidden = !isAdmin;
-  setAppMode(ls.get("ku-mode") === "leak" ? "leak" : "chk"); watchMine(); if (isAdmin) { watchAdmins(); cleanup(); }
-  try { CL = CL || await import("./checklists.js"); CL.start({ db, user: u, isAdmin }); }
-  catch (e) { console.error(e); $("ckList").innerHTML = '<div class="empty">Checklists could not load. Check your signal and reopen the app.</div>'; }
+  $("tAdm").hidden = !isAdmin; $("fOpWrap").hidden = !isAdmin;
+  watchMine(); watchOpen(); if (isAdmin) { watchAdmins(); cleanup(); }
+  history.replaceState({ v: "home" }, ""); showView("home");
+  try { CL = CL || await import("./checklists.js"); CL.start({ db, user: u, isAdmin, nav: { go, head, back: () => history.back() } }); }
+  catch (e) { console.error(e); $("tiles").innerHTML = '<div class="empty">Checklists could not load. Check your signal and reopen the app.</div>'; }
 });
 
-/* ---- tabs ---- */
-const TABS = { tChk: "pChk", tDl: "pDl", tEd: "pEd", tLog: "pLog", tRep: "pRep", tAdm: "pAdm" };
-let CL = null, mode_ = "chk";
-function tab(p) { for (const [t, s] of Object.entries(TABS)) { $(t).setAttribute("aria-selected", s === p); $(s).hidden = s !== p; } if (p === "pRep") watchDay(); }
-for (const t of Object.keys(TABS)) $(t).onclick = () => tab(TABS[t]);
-function setAppMode(m) { mode_ = m; ls.set("ku-mode", m); $("mChk").setAttribute("aria-pressed", m === "chk"); $("mLeak").setAttribute("aria-pressed", m === "leak");
-  for (const b of $("tabs").children) b.style.display = b.dataset.mode === m ? "" : "none";
-  tab(m === "chk" ? "pChk" : "pLog"); }
-$("mChk").onclick = () => setAppMode("chk"); $("mLeak").onclick = () => setAppMode("leak");
+/* ---- screens: home -> area -> checklist; leak hunt and reports open from home ---- */
+const ALLSEC = ["pHome", "pArea", "pChk", "pDl", "pEd", "pLog", "pRep", "pAdm"];
+const VIEWS = { home: ["pHome"], area: ["pArea"], chk: ["pChk"], reports: ["pDl", "pEd"], leak: ["pLog", "pRep", "pAdm"] };
+const TABOF = { pDl: "tDl", pEd: "tEd", pLog: "tLog", pRep: "tRep", pAdm: "tAdm" };
+let CL = null, view = "home";
+function head(t, sub) { $("hTitle").textContent = t; $("hSub").textContent = sub || ""; }
+function tab(p) { for (const [s, t] of Object.entries(TABOF)) $(t).setAttribute("aria-selected", s === p); for (const s of ALLSEC) $(s).hidden = s !== p; if (p === "pRep") watchDay(); if (CL && CL.onView) CL.onView(view, p); }
+function showView(v, sub) { view = v; const secs = VIEWS[v] || VIEWS.home;
+  $("back").hidden = v === "home"; $("hLogo").hidden = v !== "home"; $("who").hidden = v !== "home";
+  const multi = secs.length > 1; $("tabs").hidden = !multi;
+  for (const b of $("tabs").children) b.style.display = b.dataset.v === v ? "" : "none";
+  if (v === "leak") head("Leak Hunt", "Log a leak with photos");
+  if (v === "reports") head("Reports", "Checklist PDFs and the weekly GMP report");
+  tab(sub || secs[0]); window.scrollTo(0, 0); }
+function go(v, sub) { history.pushState({ v, sub }, ""); showView(v, sub); }
+window.addEventListener("popstate", e => { if (!user) return; const st = e.state || { v: "home" }; showView(st.v, st.sub); });
+$("back").onclick = () => history.back();
+for (const [s, t] of Object.entries(TABOF)) $(t).onclick = () => tab(s);
+
+/* ---- open leaks count for the home tile ---- */
+let unOpen = null;
+function watchOpen() { unOpen && unOpen();
+  const q = isAdmin ? query(collection(db, "leaks"), where("fixed", "==", false)) : query(collection(db, "leaks"), where("uid", "==", user.uid), where("fixed", "==", false));
+  unOpen = onSnapshot(q, s => { window.KU_OPEN = s.size ?? s.docs.length; if (CL && CL.onView) CL.onView(view); }, () => {}); }
 
 /* ---- form controls ---- */
 const opts = AREAS.map(a => `<option>${a}</option>`).join("");
@@ -437,7 +493,7 @@ $("form").onsubmit = e => { e.preventDefault(); if (!user) return;
 
 /* ---- live listeners ---- */
 let unMine = null, unDay = null, unAdm = null;
-function stopAll() { for (const u of [unMine, unDay, unAdm]) u && u(); unMine = unDay = unAdm = null; }
+function stopAll() { for (const u of [unMine, unDay, unAdm, unOpen]) u && u(); unMine = unDay = unAdm = unOpen = null; }
 function watchMine() { // own leaks not yet uploaded -> banner
   unMine && unMine();
   unMine = onSnapshot(query(collection(db, "leaks"), where("uid","==",user.uid), where("date","==",today())), { includeMetadataChanges: true }, s => {
