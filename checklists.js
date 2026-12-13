@@ -101,7 +101,7 @@ export function onView(v, sec) { vNow = v; if (v === "home") drawHome(); if (v =
 function buildUi() {
   const tw = thisWeek(); cur.month = tw.month; cur.week = tw.week; curArea = ls.get("ku-areaname") || "";
   $("tiles").onclick = e => { const b = e.target.closest("[data-tile]"); if (!b) return; const a = b.dataset.tile;
-    if (a === "__leak") return KU.nav.go("leak"); if (a === "__rep") return KU.nav.go("reports");
+    if (a === "__leak") return KU.nav.go("leak"); if (a === "__rep") return KU.nav.go("reports"); if (a === "__mtbf") return KU.nav.go("mtbf");
     openArea(a); };
   $("aRows").onclick = e => { const b = e.target.closest("[data-tpl]"); if (b) openChecklist(b.dataset.tpl); };
   $("ckWeeks").onclick = e => { const b = e.target.closest("[data-w]"); if (!b) return; cur.week = +b.dataset.w; drawArea(); };
@@ -131,7 +131,8 @@ const ICONS = {
   clip: SV('<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1M9 12l2 2 4-4M9 17h6"/>'),
   engine: SV('<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9 7 7M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/>'),
   pump: SV('<circle cx="10" cy="13" r="6"/><path d="M10 13l3-3M16 13h5v4M4 19h12"/>'),
-  chev: SV('<path d="M9 5l7 7-7 7"/>')
+  chev: SV('<path d="M9 5l7 7-7 7"/>'),
+  gauge: SV('<path d="M4.5 17a8.5 8.5 0 1 1 15 0"/><path d="M12 13l4-4"/><circle cx="12" cy="13" r="1.4"/><path d="M8 17h8"/>')
 };
 const AREA_IC = { "ammonia room": "snow", "compressor room": "wind", "boiler house": "flame", "co2": "co2" };
 const areaIcon = a => ICONS[AREA_IC[String(a).toLowerCase()] || "clip"];
@@ -152,7 +153,8 @@ function drawHome() {
     const st = d === 0 ? "Not started" : d >= n ? `All done · ${d} of ${n}` : `${d} of ${n} done`;
     return `<button type="button" class="tile ${stCls(d, n)}" data-tile="${esc(a.name)}"><span class="ic">${areaIcon(a.name)}</span><b>${esc(a.name)}</b><small>${esc(sub)}</small>
       <span class="tb"><i style="width:${n ? Math.round(d / n * 100) : 0}%"></i></span><span class="st">${st}</span></button>`; });
-  const open = typeof window.KU_OPEN === "number" ? window.KU_OPEN : null;
+  const open = typeof window.KU_OPEN === "number" ? window.KU_OPEN : null, mt = window.KU_MT;
+  tiles.push(`<button type="button" class="tile ${mt && mt.down ? "sB" : "s2"}" data-tile="__mtbf"><span class="ic">${ICONS.gauge}</span><b>MTBF / MTTR</b><small>Breakdowns, maintenance and reliability</small><span class="st" style="margin-top:auto">${mt ? (mt.down ? `${mt.down} unit${mt.down > 1 ? "s" : ""} down` : "All units running") + " · " + mt.avail : ""}</span></button>`);
   tiles.push(`<button type="button" class="tile sB" data-tile="__leak"><span class="ic">${ICONS.drop}</span><b>Leak Hunt</b><small>Log a leak with photos</small><span class="st" style="margin-top:auto${open ? "" : ";color:var(--mute)"}">${open === null ? "" : open ? `${open} open leak${open > 1 ? "s" : ""}` : "No open leaks"}</span></button>`);
   if (KU.isAdmin) tiles.push(`<button type="button" class="tile sR" data-tile="__rep"><span class="ic">${ICONS.doc}</span><b>Reports</b><small>Checklist PDFs and GMP report</small><span class="st" style="margin-top:auto">Admin only</span></button>`);
   $("tiles").innerHTML = tiles.join("");

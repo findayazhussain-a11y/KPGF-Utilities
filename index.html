@@ -193,6 +193,121 @@ header{padding-bottom:16px}header:has(.tabs:not([hidden])){padding-bottom:0}
 .tk.open .tt span{-webkit-line-clamp:unset;display:block}
 .tick input:checked+.box{animation:pop .25s ease-out}@keyframes pop{0%{transform:scale(.7)}60%{transform:scale(1.12)}100%{transform:scale(1)}}
 .wdone{background:light-dark(#eaf3de,#1d3313);color:light-dark(#27500a,#8fd05a);border-radius:12px;padding:10px 14px;font-weight:700;margin-top:10px}
+
+/* ===== MTBF / MTTR ===== */
+:root{--mt-run:light-dark(#2f9e5b,#3fbf72);--mt-bd:#d71920;--mt-pm:#ef9f27;--mt-minor:light-dark(#8a9bb3,#7d8ea6);--mt-grid:light-dark(#ececea,#2c2c2c)}
+body.wide .wrap{max-width:1180px}
+.mt-bar{display:grid;gap:10px}
+.mt-seg{display:flex;gap:4px;background:var(--chip);border:1px solid var(--line);border-radius:12px;padding:4px;overflow-x:auto;scrollbar-width:none}
+.mt-seg button{flex:1 0 auto;min-height:42px;border:0;border-radius:9px;background:transparent;font-weight:600;cursor:pointer;padding:0 12px;white-space:nowrap;font-size:15px}
+.mt-seg button[aria-pressed=true]{background:var(--card);box-shadow:0 1px 3px rgba(0,0,0,.15);color:var(--red)}
+.mt-cust{display:flex;gap:8px;align-items:center}.mt-cust input{flex:1}
+.mt-gchips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
+.mt-gchips button{flex:none;min-height:40px;padding:6px 14px;border-radius:999px;border:1px solid var(--line);background:var(--card);cursor:pointer;font-weight:600;font-size:14px}
+.mt-gchips button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.mt-asof{color:var(--mute);font-size:13px;margin:10px 2px 0}
+.mt-kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:10px 0 14px}
+@media(min-width:760px){.mt-kpis{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(min-width:1040px){.mt-kpis{grid-template-columns:repeat(6,minmax(0,1fr))}}
+.mt-kpi{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;position:relative;overflow:hidden}
+.mt-kpi .lb{font-size:12.5px;font-weight:700;color:var(--mute);text-transform:uppercase;letter-spacing:.04em}
+.mt-kpi .v{font-size:30px;font-weight:800;line-height:1.1;margin-top:6px;font-variant-numeric:tabular-nums}
+.mt-kpi .v small{font-size:15px;font-weight:600;color:var(--mute);margin-left:3px}
+.mt-kpi .s{font-size:12.5px;color:var(--mute);margin-top:4px;line-height:1.3}
+.mt-kpi.hero{background:linear-gradient(135deg,#d71920,#9c0f14);color:#fff;border:0}.mt-kpi.hero .lb,.mt-kpi.hero .s,.mt-kpi.hero .v small{color:rgba(255,255,255,.85)}
+.mt-kpi .ring{position:absolute;right:10px;top:10px;width:54px;height:54px}
+.mt-kpi.bad .v{color:var(--mt-bd)}
+.mt-grid{display:grid;gap:14px;margin-bottom:14px}
+@media(min-width:900px){.mt-grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.mt-grid .mt-span2{grid-column:auto}}
+.mt-card{margin-bottom:14px;padding:16px}.mt-grid .mt-card{margin-bottom:0}
+.mt-ch{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:10px;flex-wrap:wrap}
+.mt-ch h3{font-size:17px}.mt-sub{font-size:12.5px;color:var(--mute)}
+.mt-chart svg{display:block;width:100%;height:auto;overflow:visible}
+.mt-chart text{fill:var(--mute);font:11px system-ui,sans-serif}
+.mt-chart .vl{fill:var(--ink);font-weight:700}
+.mt-chart .gl{stroke:var(--mt-grid);stroke-width:1}
+.mt-legend{display:flex;gap:14px;flex-wrap:wrap;margin-top:10px;font-size:12.5px;color:var(--mute)}.mt-legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.mt-attn{display:grid;gap:8px}
+.mt-al{display:flex;gap:12px;align-items:center;padding:10px 12px;border-radius:12px;background:var(--chip);border:1px solid var(--line);cursor:pointer;text-align:left;width:100%;color:inherit;font:inherit}
+.mt-al .bdg{flex:none;font-size:11.5px;font-weight:800;text-transform:uppercase;border-radius:6px;padding:3px 7px;color:#fff}
+.mt-al b{display:block;font-size:15.5px}.mt-al small{display:block;font-size:13px;color:var(--mute)}
+.f-down .bdg,.bdg.f-down{background:var(--mt-bd)}.f-crit .bdg,.bdg.f-crit{background:#7a0019}.f-pm .bdg,.bdg.f-pm{background:var(--mt-pm)}.f-mon .bdg,.bdg.f-mon{background:light-dark(#a35f00,#b07a1c)}.f-ok .bdg,.bdg.f-ok{background:var(--mt-run)}
+.mt-allok{display:flex;gap:12px;align-items:center;padding:16px;border-radius:12px;background:light-dark(#e7f5ec,#173322);color:var(--ok);font-weight:700}
+.mt-board{display:grid;gap:16px}
+.mt-bg h4{font-size:13px;text-transform:uppercase;letter-spacing:.05em;color:var(--mute);margin:0 0 8px;display:flex;justify-content:space-between}
+.mt-tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.mt-tile{position:relative;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:11px 12px 10px 15px;cursor:pointer;color:inherit;font:inherit;min-height:92px;display:flex;flex-direction:column;gap:2px;transition:transform .12s}
+.mt-tile:active{transform:scale(.97)}
+.mt-tile::before{content:"";position:absolute;left:0;top:10px;bottom:10px;width:4px;border-radius:0 4px 4px 0;background:var(--mt-run)}
+.mt-tile.f-down::before{background:var(--mt-bd)}.mt-tile.f-crit::before{background:#7a0019}.mt-tile.f-pm::before{background:var(--mt-pm)}.mt-tile.f-mon::before{background:#d9a03c}
+.mt-tile.f-down{background:light-dark(#fdeaea,#3a1a1a);border-color:light-dark(#f3b9b9,#5a2424)}
+.mt-tile b{font-size:14.5px;line-height:1.2}
+.mt-tile .av{font-size:22px;font-weight:800;margin-top:auto;font-variant-numeric:tabular-nums}
+.mt-tile .av small{font-size:12px;color:var(--mute);font-weight:600}
+.mt-tile .ft{font-size:12px;color:var(--mute)}
+.mt-tile .pl{font-size:11px;font-weight:700;text-transform:uppercase}
+.f-down .pl{color:var(--mt-bd)}.f-crit .pl{color:light-dark(#7a0019,#ff8a8f)}.f-pm .pl{color:light-dark(#a35f00,#f0b04a)}.f-mon .pl{color:light-dark(#a35f00,#f0b04a)}.f-ok .pl{color:var(--ok)}
+.mt-strip{overflow-x:auto}.mt-strip svg{min-width:720px}
+.mt-export{display:grid;gap:4px}.mt-export .go{margin-top:8px}
+/* entry form */
+.mt-step{display:flex;align-items:center;gap:10px;font-size:17px;margin:22px 0 10px}.mt-step:first-of-type{margin-top:0}
+.mt-step b{width:28px;height:28px;border-radius:50%;background:var(--red);color:#fff;display:grid;place-items:center;font-size:14px}
+.mt-gtabs{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin-bottom:10px}
+.mt-gtabs button{flex:none;min-height:40px;padding:6px 14px;border-radius:10px;border:1px solid var(--line);background:var(--chip);font-weight:600;cursor:pointer;font-size:14px}
+.mt-gtabs button[aria-selected=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.mt-gtabs button .n{display:inline-block;min-width:18px;height:18px;border-radius:9px;background:var(--red);color:#fff;font-size:11px;line-height:18px;text-align:center;margin-left:6px;padding:0 4px}
+.mt-assets{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px}
+.mt-assets button{min-height:52px;padding:8px 12px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);cursor:pointer;text-align:left;font-weight:600;font-size:14.5px;line-height:1.2;display:flex;align-items:center;gap:8px}
+.mt-assets button .ck{flex:none;width:20px;height:20px;border-radius:6px;border:2px solid var(--mute);display:grid;place-items:center}
+.mt-assets button[aria-pressed=true]{border-color:var(--red);background:light-dark(#fdeeee,#3a1a1a)}
+.mt-assets button[aria-pressed=true] .ck{background:var(--red);border-color:var(--red)}
+.mt-assets button[aria-pressed=true] .ck::after{content:"";width:5px;height:10px;border:solid #fff;border-width:0 2.5px 2.5px 0;transform:rotate(45deg) translate(-1px,-1px)}
+.mt-assets button.all{font-weight:700;color:var(--mute);border-style:dashed}
+.mt-status{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.mt-status button{min-height:64px;border-radius:14px;border:2px solid var(--line);background:var(--card);font-weight:700;font-size:15.5px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px}
+.mt-status .dot{width:14px;height:14px;border-radius:50%}
+.st-run .dot{background:var(--mt-run)}.st-bd .dot{background:var(--mt-bd)}.st-pm .dot{background:var(--mt-pm)}
+.mt-status .st-run[aria-pressed=true]{border-color:var(--mt-run);background:light-dark(#e7f5ec,#173322)}
+.mt-status .st-bd[aria-pressed=true]{border-color:var(--mt-bd);background:light-dark(#fdeaea,#3a1a1a)}
+.mt-status .st-pm[aria-pressed=true]{border-color:var(--mt-pm);background:light-dark(#fff3df,#3a2a10)}
+.mt-shifts{display:grid;grid-template-columns:repeat(auto-fit,minmax(104px,1fr));gap:8px}
+.mt-shifts button{min-height:58px;border-radius:12px;border:1.5px solid var(--line);background:var(--chip);cursor:pointer;line-height:1.2}
+.mt-shifts button b{display:block;font-size:15px}.mt-shifts button small{display:block;font-size:12px;color:var(--mute)}
+.mt-shifts button[aria-pressed=true]{background:var(--red);border-color:var(--red);color:#fff}.mt-shifts button[aria-pressed=true] small{color:#fff}
+.mt-mode{grid-template-columns:repeat(3,1fr);margin-bottom:6px}
+.mt-dt{width:100%;min-height:48px;border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--chip);font-size:16px}
+.mt-preview{margin-top:14px;padding:12px 14px;border-radius:12px;background:var(--chip);border:1px dashed var(--line);font-size:14.5px;line-height:1.45}
+.mt-preview:empty{display:none}.mt-preview b{font-weight:700}.mt-preview .w{color:var(--open);font-weight:600}
+.mt-mat{display:grid;grid-template-columns:1.1fr 1.6fr .7fr .7fr 40px;gap:6px;margin-top:6px}
+.mt-mat input{min-height:44px;font-size:15px;padding:8px 10px}
+.mt-mat .x{border:1px solid var(--line);border-radius:10px;background:var(--chip);cursor:pointer;font-size:18px}
+@media(max-width:560px){.mt-mat{grid-template-columns:1fr 1fr 40px}.mt-mat .d{grid-column:1/3;grid-row:2}.mt-mat .q{grid-row:3}.mt-mat .u{grid-row:3}.mt-mat .x{grid-row:1/2;grid-column:3}}
+.mt-edit{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px;padding:10px 12px;border-radius:10px;background:light-dark(#fff3df,#3a2a10);color:var(--open);font-weight:600}
+.mt-edit button{min-height:38px;border-radius:8px;border:1px solid currentColor;background:transparent;color:inherit;font-weight:700;padding:4px 12px;cursor:pointer}
+/* entries */
+.mt-ev{border-left-color:var(--mt-run)}.mt-ev.t-Breakdown{border-left-color:var(--mt-bd)}.mt-ev.t-Maintenance{border-left-color:var(--mt-pm)}.mt-ev.t-Minor{border-left-color:var(--mt-minor)}
+.mt-ev h3{font-size:17px}.mt-ev .tp{float:right;font-size:12px;font-weight:700;border-radius:999px;padding:3px 10px;color:#fff;background:var(--mt-run);margin-left:8px}
+.mt-ev.t-Breakdown .tp{background:var(--mt-bd)}.mt-ev.t-Maintenance .tp{background:var(--mt-pm)}.mt-ev.t-Minor .tp{background:var(--mt-minor)}
+.mt-ev .when{font-weight:600;margin-top:4px;font-size:14.5px}.mt-ev .rm{margin-top:6px;font-size:14.5px}
+.mt-ev .mats{margin-top:6px;display:flex;flex-wrap:wrap;gap:6px}.mt-ev .mats span{font-size:12.5px;background:var(--chip);border:1px solid var(--line);border-radius:8px;padding:2px 8px}
+.mt-ev .acts{display:flex;gap:6px;flex-wrap:wrap}.mt-ev .acts button{margin-top:10px}
+.mt-ev .ong{display:inline-block;font-size:12px;font-weight:700;color:var(--mt-bd);margin-left:6px;animation:mtp 1.4s infinite}@keyframes mtp{50%{opacity:.35}}
+/* setup */
+.mt-ag{border:1px solid var(--line);border-radius:12px;padding:12px;margin-top:12px}
+.mt-ag .gh{display:grid;grid-template-columns:minmax(0,1fr) 110px;gap:8px}
+.mt-ag .ar{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;margin-top:8px;align-items:center}
+.mt-ag .ar.ret input{opacity:.5;text-decoration:line-through}
+.mt-ag .ar button,.mt-ag .add{min-height:44px;padding:6px 12px;border-radius:10px;border:1px solid var(--line);background:var(--chip);cursor:pointer;font-weight:600;font-size:14px}
+.mt-ag .add{width:100%;margin-top:8px}
+/* asset dialog */
+.mt-dlg{border:0;border-radius:18px;padding:0;width:min(760px,calc(100% - 20px));max-height:calc(100% - 30px);background:var(--bg);color:var(--ink)}
+.mt-dlg::backdrop{background:rgba(0,0,0,.55)}
+.mt-dlgin{padding:18px}
+.mt-dlgh{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;margin-bottom:12px}.mt-dlgh h2{margin:0;font-size:22px}
+.mt-x{flex:none;width:40px;height:40px;border-radius:12px;border:1px solid var(--line);background:var(--card);font-size:22px;cursor:pointer}
+.mt-mini{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:12px}
+.mt-mini div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px}.mt-mini b{display:block;font-size:20px;font-variant-numeric:tabular-nums}.mt-mini span{font-size:12px;color:var(--mute)}
+@media(max-width:520px){.mt-kpi .v{font-size:25px}.mt-kpi .ring{width:44px;height:44px}.mt-status button{font-size:14px}}
 </style>
 </head>
 <body>
@@ -207,6 +322,10 @@ header{padding-bottom:16px}header:has(.tabs:not([hidden])){padding-bottom:0}
       <button id="tLog" role="tab" aria-selected="false" data-v="leak">Log a leak</button>
       <button id="tRep" role="tab" aria-selected="false" data-v="leak">Reports</button>
       <button id="tAdm" role="tab" aria-selected="false" data-v="leak" hidden>Admin</button>
+      <button id="tMtD" role="tab" aria-selected="false" data-v="mtbf">Dashboard</button>
+      <button id="tMtE" role="tab" aria-selected="false" data-v="mtbf">Log</button>
+      <button id="tMtL" role="tab" aria-selected="false" data-v="mtbf">Entries</button>
+      <button id="tMtA" role="tab" aria-selected="false" data-v="mtbf" hidden>Setup</button>
     </div>
   </div>
 </header>
@@ -355,7 +474,119 @@ header{padding-bottom:16px}header:has(.tabs:not([hidden])){padding-bottom:0}
     <p class="note" id="csvMsg"></p>
   </div>
 </section>
+
+<!-- ================= MTBF / MTTR ================= -->
+<section id="pMtD" hidden>
+  <div class="mt-bar">
+    <div class="mt-seg" id="mtPer" role="group" aria-label="Period"><button type="button" data-p="month">This month</button><button type="button" data-p="30">Last 30 days</button><button type="button" data-p="ytd" aria-pressed="true">2026 to date</button><button type="button" data-p="custom">Custom</button></div>
+    <div class="mt-cust" id="mtCust" hidden><input type="date" id="mtFrom" aria-label="From"><span>to</span><input type="date" id="mtTo" aria-label="To"></div>
+    <div class="mt-gchips" id="mtGrp" role="group" aria-label="Equipment group"></div>
+  </div>
+  <p class="mt-asof" id="mtAsOf"></p>
+  <div class="mt-kpis" id="mtKpis"></div>
+  <div class="mt-grid">
+    <div class="card mt-card mt-span2" id="mtAttnCard"><div class="mt-ch"><h3>Needs attention</h3><span class="mt-sub" id="mtAttnSub"></span></div><div id="mtAttn"></div></div>
+    <div class="card mt-card"><div class="mt-ch"><h3>Where the time went</h3><span class="mt-sub">All selected equipment</span></div><div id="mtDonut"></div></div>
+  </div>
+  <div class="card mt-card"><div class="mt-ch"><h3>Equipment status</h3><span class="mt-sub">Tap a unit for its full history</span></div><div id="mtBoard"></div></div>
+  <div class="mt-grid">
+    <div class="card mt-card"><div class="mt-ch"><h3>Availability by unit</h3><span class="mt-sub">Target 95%</span></div><div id="mtAvail"></div></div>
+    <div class="card mt-card"><div class="mt-ch"><h3>Downtime Pareto</h3><span class="mt-sub">Breakdown hours by unit</span></div><div id="mtPareto"></div></div>
+  </div>
+  <div class="mt-grid">
+    <div class="card mt-card"><div class="mt-ch"><h3>Monthly downtime</h3><span class="mt-sub">Breakdown + maintenance hours, with availability</span></div><div id="mtMonth"></div></div>
+    <div class="card mt-card"><div class="mt-ch"><h3>MTBF &amp; MTTR trend</h3><span class="mt-sub">By month, hours</span></div><div id="mtTrend"></div></div>
+  </div>
+  <div class="card mt-card"><div class="mt-ch"><h3>2026 at a glance</h3><span class="mt-sub">Each column is one day</span></div><div id="mtStrip"></div>
+    <div class="mt-legend"><span><i style="background:var(--mt-run)"></i>Running</span><span><i style="background:var(--mt-minor)"></i>Minor stop</span><span><i style="background:var(--mt-pm)"></i>Maintenance</span><span><i style="background:var(--mt-bd)"></i>Breakdown</span></div></div>
+  <div class="card mt-card mt-export">
+    <div><h3>Excel report</h3><p class="hint">Full workbook from 1 Jan 2026: master dashboard, event register with materials, and the shift logs for every group. It's the same layout as the Excel sheet.</p></div>
+    <button class="go" id="mtXls" type="button">Download Excel</button><p class="note" id="mtXlsMsg" role="status"></p>
+  </div>
+</section>
+
+<section id="pMtE" hidden>
+  <form class="card mt-form" id="mtForm" novalidate>
+    <div class="mt-edit" id="mtEditBar" hidden><span id="mtEditTxt"></span><button type="button" id="mtEditCancel">Cancel edit</button></div>
+    <h3 class="mt-step"><b>1</b>Equipment</h3>
+    <div class="mt-gtabs" id="mtEGrp" role="tablist"></div>
+    <div class="mt-assets" id="mtEAssets"></div>
+    <p class="hint" id="mtESel">Tap one or more units.</p>
+
+    <h3 class="mt-step"><b>2</b>Status</h3>
+    <div class="mt-status" id="mtEType" role="group" aria-label="Status">
+      <button type="button" data-t="Running" class="st-run"><span class="dot"></span>Running</button>
+      <button type="button" data-t="Breakdown" class="st-bd"><span class="dot"></span>Breakdown</button>
+      <button type="button" data-t="Maintenance" class="st-pm"><span class="dot"></span>Maintenance</button>
+    </div>
+
+    <h3 class="mt-step"><b>3</b>When</h3>
+    <div class="seg mt-mode" id="mtEMode" hidden><button type="button" data-m="day" aria-pressed="true">One day</button><button type="button" data-m="range" aria-pressed="false">Date range</button><button type="button" data-m="exact" aria-pressed="false">Exact start &amp; end</button></div>
+    <div id="mtEDay">
+      <label class="f" for="mtEDate">Production day <span class="hint" style="font-weight:400">(07:00 to 07:00 next morning)</span></label>
+      <div class="daynav"><button type="button" id="mtEPrev" aria-label="Previous day">‹</button><input type="date" id="mtEDate"><button type="button" id="mtENext" aria-label="Next day">›</button></div>
+    </div>
+    <div id="mtERange" hidden><div class="g2"><div><label class="f" for="mtERFrom">From day</label><input type="date" id="mtERFrom"></div><div><label class="f" for="mtERTo">To day</label><input type="date" id="mtERTo"></div></div></div>
+    <div id="mtEExact" hidden><div class="g2"><div><label class="f" for="mtEXFrom">Start</label><input type="datetime-local" id="mtEXFrom" class="mt-dt"></div><div><label class="f" for="mtEXTo">End</label><input type="datetime-local" id="mtEXTo" class="mt-dt"></div></div></div>
+    <div id="mtEPerWrap">
+      <label class="f" id="mtEPerL">Which part of the day</label>
+      <div class="mt-shifts" id="mtEPer" role="group" aria-labelledby="mtEPerL">
+        <button type="button" data-s="day" aria-pressed="true"><b>Whole day</b><small>07:00 – 07:00</small></button>
+        <button type="button" data-s="A"><b>Shift A</b><small>07:00 – 15:00</small></button>
+        <button type="button" data-s="B"><b>Shift B</b><small>15:00 – 23:00</small></button>
+        <button type="button" data-s="C"><b>Shift C</b><small>23:00 – 07:00</small></button>
+        <button type="button" data-s="custom"><b>Exact time</b><small>e.g. 16:00 – 17:00</small></button>
+      </div>
+      <div class="g2" id="mtETimes" hidden><div><label class="f" for="mtET1">From time</label><input type="time" id="mtET1" class="mt-dt"></div><div><label class="f" for="mtET2">To time</label><input type="time" id="mtET2" class="mt-dt"></div></div>
+    </div>
+    <label class="chk" id="mtEOngW" hidden><input type="checkbox" id="mtEOng"> Still going on (no end time yet)</label>
+    <div class="mt-preview" id="mtEPrev2" role="status"></div>
+
+    <div id="mtEDet" hidden>
+      <h3 class="mt-step"><b>4</b>Details</h3>
+      <label class="f" for="mtERem">Remarks / fault found / action taken <span class="req" id="mtERemReq">*</span></label>
+      <textarea id="mtERem" rows="3" placeholder="e.g. Blower motor breaker tripped, breaker replaced"></textarea>
+      <label class="f">Materials issued <span class="hint" style="font-weight:400">(SAP code)</span></label>
+      <div id="mtEMats"></div>
+      <button type="button" class="pdf alt" id="mtEMatAdd" style="width:100%;margin-top:8px">+ Add material</button>
+    </div>
+    <button class="go" id="mtESave" type="submit">Save entry</button>
+    <div class="msg" id="mtEMsg" role="status"></div>
+    <p class="hint" id="mtERule"></p>
+  </form>
+</section>
+
+<section id="pMtL" hidden>
+  <div class="mt-bar">
+    <div class="mt-seg" id="mtLPer" role="group" aria-label="Period"><button type="button" data-p="7">Last 7 days</button><button type="button" data-p="30" aria-pressed="true">Last 30 days</button><button type="button" data-p="ytd">All 2026</button></div>
+    <div class="g2"><select id="mtLAsset" aria-label="Equipment"><option value="">All equipment</option></select><select id="mtLType" aria-label="Type"><option value="">All types</option><option>Breakdown</option><option>Maintenance</option><option value="Minor">Minor stop</option><option value="Running">Running logs</option><option value="mine">Only my entries</option><option value="open">Still open</option></select></div>
+  </div>
+  <div class="stats" id="mtLStats"></div>
+  <div class="list" id="mtList"></div>
+</section>
+
+<section id="pMtA" class="adm" hidden>
+  <div class="card">
+    <h2 style="margin:0 0 4px">Equipment</h2>
+    <p class="hint">Rename units, add new ones, or retire a unit you no longer run. History stays linked even when a name changes. The Excel export follows this list.</p>
+    <div id="mtAGroups"></div>
+    <button type="button" class="pdf alt" id="mtAAddG" style="width:100%;margin-top:12px">+ Add group</button>
+    <button type="button" class="go" id="mtASave">Save equipment list</button>
+    <p class="note" id="mtAMsg" role="status"></p>
+  </div>
+  <div class="card" style="margin-top:14px">
+    <h2 style="margin:0 0 4px">2026 starting data</h2>
+    <p class="hint">Loads the breakdowns and maintenance already recorded for 2026 (K20, GA 55, HP 1 / HP 2, HP 2 cooling tower, boiler). You only need to do this once.</p>
+    <button type="button" class="pdf" id="mtASeed" style="width:100%;margin-top:12px">Load 2026 starting data</button>
+    <p class="note" id="mtASeedMsg" role="status"></p>
+  </div>
+  <div class="card" style="margin-top:14px">
+    <h2 style="margin:0 0 4px">Who can do what</h2>
+    <p class="hint">Everyone signed in sees the full dashboard. Operators can log Running, Breakdown or Maintenance for one day at a time (whole day, a shift or exact times) within the last 30 days, and can edit or delete only their own entries in that window. Admins can log date ranges, change any entry on any date, and manage this list. Add or remove admins under Leak Hunt → Admin.</p>
+  </div>
+</section>
 </main>
+<dialog id="mtDlg" class="mt-dlg" aria-labelledby="mtDlgT"><div class="mt-dlgin"><div class="mt-dlgh"><div><h2 id="mtDlgT"></h2><p class="hint" id="mtDlgS"></p></div><button type="button" class="mt-x" id="mtDlgX" aria-label="Close">×</button></div><div id="mtDlgB"></div></div></dialog>
 <div id="zoom" role="dialog" aria-label="Photo"><img alt=""></div>
 
 <script src="firebase-config.js"></script>
@@ -407,7 +638,7 @@ getRedirectResult(auth).catch(e => { $("signMsg").textContent = "Sign-in failed:
 $("out").onclick = () => signOut(auth);
 
 onAuthStateChanged(auth, async u => {
-  user = u; stopAll(); if (CL) CL.stop();
+  user = u; stopAll(); if (CL) CL.stop(); if (MT) MT.stop();
   $("pSign").hidden = !!u; $("who").hidden = !u; $("sync").classList.remove("on");
   if (!u) { for (const p of ALLSEC) $(p).hidden = true; $("tabs").hidden = true; $("back").hidden = true; head("KPGF Utilities", "Checklists and leak hunt, with photos."); return; }
   $("whoName").textContent = u.displayName || u.email;
@@ -419,21 +650,26 @@ onAuthStateChanged(auth, async u => {
   history.replaceState({ v: "home" }, ""); showView("home");
   try { CL = CL || await import("./checklists.js"); CL.start({ db, user: u, isAdmin, nav: { go, head, back: () => history.back() } }); }
   catch (e) { console.error(e); $("tiles").innerHTML = '<div class="empty">Checklists could not load. Check your signal and reopen the app.</div>'; }
+  try { MT = MT || await import("./mtbf.js"); MT.start({ db, user: u, isAdmin, nav: { go, head, home: () => { if (view === "home" && CL) CL.onView("home", "pHome"); } } }); }
+  catch (e) { console.error("MTBF module", e); }
 });
 
 /* ---- screens: home -> area -> checklist; leak hunt and reports open from home ---- */
-const ALLSEC = ["pHome", "pArea", "pChk", "pDl", "pEd", "pLog", "pRep", "pAdm"];
-const VIEWS = { home: ["pHome"], area: ["pArea"], chk: ["pChk"], reports: ["pDl", "pEd"], leak: ["pLog", "pRep", "pAdm"] };
-const TABOF = { pDl: "tDl", pEd: "tEd", pLog: "tLog", pRep: "tRep", pAdm: "tAdm" };
-let CL = null, view = "home";
+const ALLSEC = ["pHome", "pArea", "pChk", "pDl", "pEd", "pLog", "pRep", "pAdm", "pMtD", "pMtE", "pMtL", "pMtA"];
+const VIEWS = { home: ["pHome"], area: ["pArea"], chk: ["pChk"], reports: ["pDl", "pEd"], leak: ["pLog", "pRep", "pAdm"], mtbf: ["pMtD", "pMtE", "pMtL", "pMtA"] };
+const TABOF = { pDl: "tDl", pEd: "tEd", pLog: "tLog", pRep: "tRep", pAdm: "tAdm", pMtD: "tMtD", pMtE: "tMtE", pMtL: "tMtL", pMtA: "tMtA" };
+let CL = null, MT = null, view = "home";
 function head(t, sub) { $("hTitle").textContent = t; $("hSub").textContent = sub || ""; }
-function tab(p) { for (const [s, t] of Object.entries(TABOF)) $(t).setAttribute("aria-selected", s === p); for (const s of ALLSEC) $(s).hidden = s !== p; if (p === "pRep") watchDay(); if (CL && CL.onView) CL.onView(view, p); }
+function tab(p) { for (const [s, t] of Object.entries(TABOF)) $(t).setAttribute("aria-selected", s === p); for (const s of ALLSEC) $(s).hidden = s !== p; if (p === "pRep") watchDay(); if (CL && CL.onView) CL.onView(view, p); if (MT && MT.onView) MT.onView(view, p); }
 function showView(v, sub) { view = v; const secs = VIEWS[v] || VIEWS.home;
   $("back").hidden = v === "home"; $("hLogo").hidden = v !== "home"; $("who").hidden = v !== "home";
   const multi = secs.length > 1; $("tabs").hidden = !multi;
   for (const b of $("tabs").children) b.style.display = b.dataset.v === v ? "" : "none";
+  if (v === "mtbf") $("tMtA").hidden = !isAdmin;
   if (v === "leak") head("Leak Hunt", "Log a leak with photos");
   if (v === "reports") head("Reports", "Checklist PDFs and the weekly GMP report");
+  if (v === "mtbf") head("MTBF & MTTR", "Reliability of KPGF utility equipment");
+  document.body.classList.toggle("wide", v === "mtbf");
   tab(sub || secs[0]); window.scrollTo(0, 0); }
 function go(v, sub) { history.pushState({ v, sub }, ""); showView(v, sub); }
 window.addEventListener("popstate", e => { if (!user) return; const st = e.state || { v: "home" }; showView(st.v, st.sub); });
